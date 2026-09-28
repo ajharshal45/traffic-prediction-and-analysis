@@ -3,7 +3,17 @@ import Calendar from 'react-calendar';
 import 'react-calendar/dist/Calendar.css';
 import './Calendar.css';
 import fetchFestivals from '../../lib/fetchFestivals';
+import { getTrafficStatus } from '../../lib/trafficStatus';
 
+// Map traffic keys to CSS class names for tile background colour.
+// Classes are defined in Calendar.css.
+const TRAFFIC_CLASS = {
+  'very-low':  'score-very-low',
+  'low':       'score-low',
+  'medium':    'score-medium',
+  'high':      'score-high',
+  'very-high': 'score-very-high',
+};
 
 const CustomCalendar = ({ data }) => {
   const [hoveredDate, setHoveredDate] = useState(null);
@@ -14,12 +24,10 @@ const CustomCalendar = ({ data }) => {
   useEffect(() => {
     const fetchData = async () => {
       const year = currentMonth.getFullYear();
-      const country = 'IN'; // Replace with the desired country code
+      const country = 'IN';
       const festivalData = await fetchFestivals(year, country);
       setFestivals(festivalData);
     };
-    console.log("Hi");
-    
     fetchData();
   }, [currentMonth]);
 
@@ -33,7 +41,7 @@ const CustomCalendar = ({ data }) => {
 
     let baseClass = 'tile';
     if (date.getDay() === 0 || date.getDay() === 6) {
-      baseClass += ' weekend'; // Add weekend class
+      baseClass += ' weekend';
     } else {
       baseClass += ' weekday';
     }
@@ -42,10 +50,9 @@ const CustomCalendar = ({ data }) => {
       return `${baseClass} no-data`;
     }
 
-    const { score } = dayData;
-    if (score < 20) baseClass += ' faint-red';
-    else if (score < 40) baseClass += ' medium-red';
-    else baseClass += ' dark-red';
+    // Single source of truth: getTrafficStatus drives both colour and label
+    const status = getTrafficStatus(dayData.score);
+    baseClass += ` ${TRAFFIC_CLASS[status.key]}`;
 
     // Check if the date has a festival
     const hasFestival = festivals.some(
@@ -55,7 +62,7 @@ const CustomCalendar = ({ data }) => {
     );
 
     if (hasFestival) {
-      baseClass += ' festival'; // Add festival class
+      baseClass += ' festival';
     }
 
     return baseClass;
@@ -66,20 +73,16 @@ const CustomCalendar = ({ data }) => {
     setCurrentMonth(activeStartDate);
   };
 
-  // Function to get hovered day score and category
+  // Function to get hovered day info — now uses the same utility
   const getHoveredDayInfo = (date) => {
     const dayData = data.find(
       (entry) => new Date(entry.date).toDateString() === date.toDateString()
     );
     if (!dayData) return 'No data';
 
-    const { score } = dayData;
-    let category = '';
-    if (score < 20) category = 'Low';
-    else if (score < 60) category = 'Medium';
-    else category = 'High';
-
-    return `${category} (${score})`;
+    const status = getTrafficStatus(dayData.score);
+    // ariaText provides "Traffic score N — Label" — readable and consistent
+    return status.ariaText;
   };
 
   // Tile content with hover tooltip
@@ -90,7 +93,7 @@ const CustomCalendar = ({ data }) => {
       onMouseOut={() => setHoveredDate(null)}
     >
       {hoveredDate?.toDateString() === date.toDateString() && (
-        <div className="tooltip">
+        <div className="tooltip" role="tooltip">
           {getHoveredDayInfo(date)}
         </div>
       )}
@@ -102,19 +105,25 @@ const CustomCalendar = ({ data }) => {
       <h2>MONTHLY TRAFFIC VISUALIZATION CALENDAR</h2>
       <div className="container-calender">
         <div className="legendd">
-            <h3>Legend</h3>
-            <div className="legend-item">
-              <div className="legend-box low-traffic"></div> Low Traffic
-            </div>
-            <div className="legend-item">
-              <div className="legend-box medium-traffic"></div> Medium Traffic
-            </div>
-            <div className="legend-item">
-              <div className="legend-box high-traffic"></div> High Traffic
-            </div>
-            <div className="legend-item">
-              <div className="legend-box festival-border"></div> Festival
-            </div>
+          <h3>Legend</h3>
+          <div className="legend-item">
+            <div className="legend-box score-very-low"></div> Very Low (0–15)
+          </div>
+          <div className="legend-item">
+            <div className="legend-box score-low"></div> Low (16–29)
+          </div>
+          <div className="legend-item">
+            <div className="legend-box score-medium"></div> Medium (30–59)
+          </div>
+          <div className="legend-item">
+            <div className="legend-box score-high"></div> High (60–79)
+          </div>
+          <div className="legend-item">
+            <div className="legend-box score-very-high"></div> Very High (80+)
+          </div>
+          <div className="legend-item">
+            <div className="legend-box festival-border"></div> Festival
+          </div>
         </div>
         <Calendar
           className="calendar"
@@ -122,10 +131,9 @@ const CustomCalendar = ({ data }) => {
           tileClassName={getTileClassName}
           tileContent={tileContent}
           maxDate={new Date()}
-          onClickDay={() => {}} // Disable click behavior
+          onClickDay={() => {}} // Disable click behaviour
         />
       </div>
-      
     </div>
   );
 };
