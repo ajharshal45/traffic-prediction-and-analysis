@@ -326,7 +326,7 @@ All 22 routes mapped to the six navigation groups from CLAUDE.md. No route is dr
 | `/route-history` | RouteHistory | **Traffic** | Route History *(becomes a nav group entry, not a dead-end page)* |
 | `/pothole` | Pothole | **Reports** | Report Pothole |
 | `/complaint` | Complaint | **Reports** | Report an Issue |
-| `/event` | Event | **Reports** | Register Event |
+| `/event` | Event | **Reports** | Report Event |
 | `/traffic-calendar` | CalendarApp | **Insights** | Traffic Calendar |
 | `/festival-analysis` | LineScoreDate | **Insights** | Festival Impact |
 | `/last-four-week` | LineWeekDay | **Insights** | 4-Week Trends |
