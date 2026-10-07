@@ -224,6 +224,14 @@ export const ICONS = {
     </svg>
   ),
 
+  /** Sign in — arrow entering doorway */
+  signIn: (p) => (
+    <svg {...props} {...p}>
+      <path d="M10 4h6a1 1 0 011 1v10a1 1 0 01-1 1h-6" />
+      <path d="M3 10h10M9 6l4 4-4 4" />
+    </svg>
+  ),
+
   /** More (ellipsis — bottom nav overflow) */
   more: (p) => (
     <svg {...props} {...p}>

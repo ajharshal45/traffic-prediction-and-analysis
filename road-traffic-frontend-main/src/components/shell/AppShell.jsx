@@ -67,7 +67,7 @@ function Sidebar({ onLogout }) {
       </nav>
 
       {/* User footer */}
-      {currentUser && (
+      {currentUser ? (
         <div className="sidebar-footer">
           <div className="sidebar-user">
             <div className="sidebar-user__avatar" aria-hidden="true">
@@ -87,6 +87,13 @@ function Sidebar({ onLogout }) {
               <ShellIcon name="signOut" aria-hidden="true" />
             </button>
           </div>
+        </div>
+      ) : (
+        <div className="sidebar-footer">
+          <Link to="/login" className="sidebar-auth-btn">
+            <ShellIcon name="signIn" aria-hidden="true" />
+            <span>Sign In</span>
+          </Link>
         </div>
       )}
     </aside>
@@ -215,7 +222,7 @@ function Drawer({ open, onClose, onLogout }) {
         </nav>
 
         {/* Drawer footer */}
-        {currentUser && (
+        {currentUser ? (
           <div className="sidebar-footer">
             <div className="sidebar-user">
               <div className="sidebar-user__avatar" aria-hidden="true">
@@ -235,6 +242,13 @@ function Drawer({ open, onClose, onLogout }) {
                 <ShellIcon name="signOut" aria-hidden="true" />
               </button>
             </div>
+          </div>
+        ) : (
+          <div className="sidebar-footer">
+            <Link to="/login" className="sidebar-auth-btn" onClick={onClose}>
+              <ShellIcon name="signIn" aria-hidden="true" />
+              <span>Sign In</span>
+            </Link>
           </div>
         )}
       </div>
@@ -260,9 +274,9 @@ function TopBar({ onMenuClick, onLogout }) {
         <span className="topbar-brand-name">Traffic Analysis</span>
       </div>
 
-      {/* Right: username + sign out */}
+      {/* Right: username + sign out OR sign in / register */}
       <div className="topbar-right">
-        {currentUser && (
+        {currentUser ? (
           <>
             <span className="topbar-username">{currentUser.username}</span>
             <button
@@ -274,6 +288,15 @@ function TopBar({ onMenuClick, onLogout }) {
               <span className="topbar-logout-label">Sign out</span>
             </button>
           </>
+        ) : (
+          <div className="topbar-auth-links">
+            <Link to="/login" className="topbar-login-link">
+              Sign In
+            </Link>
+            <Link to="/register" className="topbar-register-btn">
+              Register
+            </Link>
+          </div>
         )}
       </div>
     </header>

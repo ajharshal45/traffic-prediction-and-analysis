@@ -3,10 +3,21 @@ import { useContext } from 'react';
 import { AuthContext } from '../../context/authContext';
 import AppShell, { AuthShell } from '../../components/shell/AppShell';
 
-/* ─── Layout — public routes (login, register) ─────────────
-   No sidebar. Uses AuthShell (bare full-page container).
+/* ─── Layout — public shell (HomePage) ─────────────────────
+   Renders within AppShell with navigation and public topbar.
    ─────────────────────────────────────────────────────────── */
 function Layout() {
+  return (
+    <AppShell>
+      <Outlet />
+    </AppShell>
+  );
+}
+
+/* ─── AuthLayout — auth screens (login, register) ───────────
+   Clean split-panel without sidebar navigation.
+   ─────────────────────────────────────────────────────────── */
+function AuthLayout() {
   return (
     <AuthShell>
       <Outlet />
@@ -39,4 +50,4 @@ function RequireAuth({ requiredRole }) {
   );
 }
 
-export { Layout, RequireAuth };
+export { Layout, AuthLayout, RequireAuth };

@@ -1,6 +1,6 @@
 import HomePage from "./routes/homePage/homePage";
 import { createBrowserRouter, RouterProvider } from "react-router-dom";
-import { Layout, RequireAuth } from "./routes/layout/layout";
+import { Layout, AuthLayout, RequireAuth } from "./routes/layout/layout";
 import Login from "./routes/login/login";
 import Register from "./routes/register/register";
 import Pothole from "./routes/pothole/pothole";
@@ -33,6 +33,11 @@ function App() {
           path: "/", // HomePage
           element: <HomePage />,
         },
+      ],
+    },
+    {
+      element: <AuthLayout />,
+      children: [
         {
           path: "/login", 
           element: <Login />,

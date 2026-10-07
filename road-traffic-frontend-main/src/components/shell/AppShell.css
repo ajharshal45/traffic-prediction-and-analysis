@@ -283,6 +283,60 @@
   background-color: var(--color-danger-subtle);
 }
 
+.topbar-auth-links {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.topbar-login-link {
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-medium);
+  color: var(--color-text-secondary);
+  padding: var(--space-1) var(--space-3);
+  border-radius: var(--radius-md);
+  transition: color var(--transition-fast), background-color var(--transition-fast);
+}
+
+.topbar-login-link:hover {
+  color: var(--color-text-primary);
+  background-color: var(--color-surface-raised);
+}
+
+.topbar-register-btn {
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-medium);
+  background-color: var(--color-primary);
+  color: var(--color-text-inverse) !important;
+  padding: var(--space-1) var(--space-3);
+  border-radius: var(--radius-md);
+  transition: background-color var(--transition-fast);
+}
+
+.topbar-register-btn:hover {
+  background-color: var(--color-primary-hover);
+}
+
+.sidebar-auth-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  width: 100%;
+  padding: var(--space-2) var(--space-3);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-medium);
+  color: var(--color-primary);
+  background-color: var(--color-primary-subtle);
+  border-radius: var(--radius-md);
+  text-decoration: none;
+  transition: background-color var(--transition-fast);
+}
+
+.sidebar-auth-btn:hover {
+  background-color: var(--color-surface-raised);
+}
+
 /* ─── Main content area ───────────────────────────────────── */
 .app-main {
   margin-left: var(--nav-sidebar-width);
