@@ -1,17 +1,11 @@
-*{
-    padding: 0;
-    margin: 0;
-    box-sizing: border-box;
-  }
-  
-  a {
-    text-decoration: none;
-    color: inherit;
-  }
-  
-  body{
-    font-family: "Lato", sans-serif;
-    overflow: hidden;
-    overflow-y: auto; 
-  height: 100vh; 
-  }
+/*
+ * index.css — legacy overrides
+ *
+ * base.css (loaded before this) now handles the reset, font,
+ * and global defaults. This file is kept only for any remaining
+ * overrides that need to sit after the token/base layer.
+ *
+ * The old `overflow: hidden; height: 100vh` on body has been
+ * removed — it was causing the 100vh layout trap reported in the
+ * audit. The new shell uses min-height: 100vh with natural scroll.
+ */

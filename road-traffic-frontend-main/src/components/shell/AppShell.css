@@ -1,0 +1,483 @@
+/* ============================================================
+   src/components/shell/AppShell.css
+   Root layout shell: sidebar + topbar + content + mobile drawer + bottom nav.
+   ============================================================ */
+
+/* ─── Shell root ──────────────────────────────────────────── */
+.app-shell {
+  display: flex;
+  min-height: 100vh;
+  background-color: var(--color-bg);
+}
+
+/* ─── Sidebar (desktop ≥769px) ────────────────────────────── */
+.app-sidebar {
+  width: var(--nav-sidebar-width);
+  min-height: 100vh;
+  background-color: var(--color-surface);
+  border-right: 1px solid var(--color-border);
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+  position: fixed;
+  top: 0;
+  left: 0;
+  bottom: 0;
+  z-index: var(--z-sticky);
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+
+/* Brand strip */
+.sidebar-brand {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: 0 var(--space-4);
+  height: var(--nav-topbar-height);
+  border-bottom: 1px solid var(--color-border);
+  flex-shrink: 0;
+  /* color inherits → text stays on dark unless component sets it */
+  color: var(--color-text-primary);
+}
+
+.sidebar-brand:hover {
+  background-color: var(--color-surface-raised);
+}
+
+.sidebar-brand__icon {
+  width: 24px;
+  height: 24px;
+  flex-shrink: 0;
+  object-fit: contain;
+}
+
+.sidebar-brand__name {
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-bold);
+  color: var(--color-text-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Nav groups */
+.sidebar-nav {
+  flex: 1;
+  padding: var(--space-3) 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.sidebar-group {
+  margin-bottom: var(--space-1);
+}
+
+.sidebar-group__label {
+  display: block;
+  font-size: 10px;
+  font-weight: var(--font-weight-semibold);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--color-text-muted);
+  padding: var(--space-2) var(--space-4);
+  margin-top: var(--space-2);
+}
+
+/* Nav links */
+.sidebar-link {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: 6px var(--space-4);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+  color: var(--color-text-secondary);
+  text-decoration: none;
+  position: relative;
+  transition: background-color var(--transition-fast), color var(--transition-fast);
+  white-space: nowrap;
+}
+
+.sidebar-link:hover {
+  background-color: var(--color-surface-raised);
+  color: var(--color-text-primary);
+}
+
+.sidebar-link.active {
+  background-color: var(--color-primary-subtle);
+  color: var(--color-primary);
+  font-weight: var(--font-weight-semibold);
+}
+
+.sidebar-link.active::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 3px;
+  background-color: var(--color-primary);
+  border-radius: 0 2px 2px 0;
+}
+
+.sidebar-link__icon {
+  flex-shrink: 0;
+  opacity: 0.7;
+  color: inherit;
+}
+
+.sidebar-link.active .sidebar-link__icon {
+  opacity: 1;
+}
+
+/* Sidebar footer */
+.sidebar-footer {
+  border-top: 1px solid var(--color-border);
+  padding: var(--space-3) var(--space-4);
+  flex-shrink: 0;
+}
+
+.sidebar-user {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.sidebar-user__avatar {
+  width: 30px;
+  height: 30px;
+  border-radius: var(--radius-full);
+  background-color: var(--color-primary-subtle);
+  color: var(--color-primary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-bold);
+  flex-shrink: 0;
+}
+
+.sidebar-user__info {
+  flex: 1;
+  min-width: 0;
+}
+
+.sidebar-user__name {
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-medium);
+  color: var(--color-text-primary);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sidebar-user__role {
+  font-size: 10px;
+  color: var(--color-text-muted);
+}
+
+.sidebar-logout {
+  background: none;
+  border: none;
+  color: var(--color-text-muted);
+  cursor: pointer;
+  padding: var(--space-1);
+  border-radius: var(--radius-sm);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: color var(--transition-fast), background-color var(--transition-fast);
+  flex-shrink: 0;
+}
+
+.sidebar-logout:hover {
+  color: var(--color-danger);
+  background-color: var(--color-danger-subtle);
+}
+
+/* ─── TopBar ──────────────────────────────────────────────── */
+.app-topbar {
+  position: fixed;
+  top: 0;
+  left: var(--nav-sidebar-width);
+  right: 0;
+  height: var(--nav-topbar-height);
+  background-color: var(--color-surface);
+  border-bottom: 1px solid var(--color-border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 var(--space-6);
+  z-index: var(--z-sticky);
+  gap: var(--space-4);
+}
+
+.topbar-menu-btn {
+  display: none;  /* shown only on mobile via media query */
+  background: none;
+  border: none;
+  color: var(--color-text-secondary);
+  cursor: pointer;
+  padding: var(--space-1);
+  border-radius: var(--radius-sm);
+  align-items: center;
+  justify-content: center;
+  transition: color var(--transition-fast), background-color var(--transition-fast);
+}
+
+.topbar-menu-btn:hover {
+  color: var(--color-text-primary);
+  background-color: var(--color-surface-raised);
+}
+
+.topbar-left {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  flex: 1;
+  min-width: 0;
+}
+
+.topbar-brand-name {
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-text-primary);
+  display: none; /* shown on mobile only */
+}
+
+.topbar-right {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  flex-shrink: 0;
+}
+
+.topbar-username {
+  font-size: var(--font-size-sm);
+  color: var(--color-text-secondary);
+  font-weight: var(--font-weight-medium);
+}
+
+.topbar-logout-btn {
+  background: none;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-md);
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-medium);
+  padding: var(--space-1) var(--space-3);
+  cursor: pointer;
+  font-family: var(--font-family);
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  transition: color var(--transition-fast),
+              border-color var(--transition-fast),
+              background-color var(--transition-fast);
+}
+
+.topbar-logout-btn:hover {
+  color: var(--color-danger);
+  border-color: var(--color-danger-border);
+  background-color: var(--color-danger-subtle);
+}
+
+/* ─── Main content area ───────────────────────────────────── */
+.app-main {
+  margin-left: var(--nav-sidebar-width);
+  margin-top: var(--nav-topbar-height);
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  /* Natural scroll — min-height ensures full viewport on short pages */
+  min-height: calc(100vh - var(--nav-topbar-height));
+}
+
+/* fullHeight variant: definite height so child maps render at known size */
+.app-main--full-height {
+  height: calc(100vh - var(--nav-topbar-height));
+  overflow: hidden;
+}
+
+.app-content {
+  flex: 1;
+  padding: var(--space-6);
+  max-width: 1366px;
+  width: 100%;
+  margin: 0 auto;
+}
+
+/* fullHeight content: fills the fixed-height main, no padding trap */
+.app-content--full-height {
+  height: 100%;
+  padding: 0;
+  max-width: none;
+  overflow: hidden;
+}
+
+/* ─── Drawer (mobile) ─────────────────────────────────────── */
+.drawer-backdrop {
+  position: fixed;
+  inset: 0;
+  background-color: var(--color-surface-overlay);
+  z-index: calc(var(--z-modal) - 1);
+}
+
+.drawer-panel {
+  position: fixed;
+  top: 0;
+  left: 0;
+  bottom: 0;
+  width: var(--nav-sidebar-width);
+  max-width: 85vw;
+  background-color: var(--color-surface);
+  border-right: 1px solid var(--color-border);
+  display: flex;
+  flex-direction: column;
+  z-index: var(--z-modal);
+  transform: translateX(-100%);
+  transition: transform var(--transition-slow);
+  overflow-y: auto;
+}
+
+.drawer-panel--open {
+  transform: translateX(0);
+}
+
+.drawer-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: var(--nav-topbar-height);
+  border-bottom: 1px solid var(--color-border);
+  padding: 0 var(--space-3) 0 var(--space-4);
+  flex-shrink: 0;
+}
+
+.drawer-close {
+  background: none;
+  border: none;
+  color: var(--color-text-secondary);
+  cursor: pointer;
+  padding: var(--space-2);
+  border-radius: var(--radius-sm);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: color var(--transition-fast), background-color var(--transition-fast);
+}
+
+.drawer-close:hover {
+  color: var(--color-text-primary);
+  background-color: var(--color-surface-raised);
+}
+
+.drawer-nav {
+  flex: 1;
+}
+
+/* ─── Bottom nav (mobile) ─────────────────────────────────── */
+.app-bottom-nav {
+  display: none; /* shown mobile only */
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 56px;
+  background-color: var(--color-surface);
+  border-top: 1px solid var(--color-border);
+  z-index: var(--z-sticky);
+  align-items: stretch;
+}
+
+.bottom-nav-item {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  color: var(--color-text-muted);
+  text-decoration: none;
+  font-size: 10px;
+  font-weight: var(--font-weight-medium);
+  font-family: var(--font-family);
+  padding: var(--space-1) var(--space-2);
+  transition: color var(--transition-fast);
+}
+
+.bottom-nav-btn {
+  background: none;
+  border: none;
+  cursor: pointer;
+}
+
+.bottom-nav-item.active,
+.bottom-nav-item:hover {
+  color: var(--color-primary);
+}
+
+.bottom-nav-icon {
+  flex-shrink: 0;
+}
+
+.bottom-nav-label {
+  line-height: 1;
+}
+
+/* ─── Auth layout (login / register — no sidebar) ─────────── */
+.auth-layout {
+  min-height: 100vh;
+  background-color: var(--color-bg);
+}
+
+/* ─── Mobile breakpoint (<769px) ──────────────────────────── */
+@media (max-width: 768px) {
+  .app-sidebar {
+    display: none;
+  }
+
+  .app-topbar {
+    left: 0;
+  }
+
+  .topbar-menu-btn {
+    display: flex;
+  }
+
+  .topbar-brand-name {
+    display: block;
+  }
+
+  .topbar-username {
+    display: none;
+  }
+
+  .topbar-logout-label {
+    display: none;
+  }
+
+  .topbar-logout-btn {
+    border: none;
+    padding: var(--space-1);
+  }
+
+  .app-main {
+    margin-left: 0;
+    /* Add padding at bottom so content isn't hidden behind bottom nav */
+    padding-bottom: 56px;
+  }
+
+  .app-main--full-height {
+    padding-bottom: 0;
+  }
+
+  .app-bottom-nav {
+    display: flex;
+  }
+
+  .app-content {
+    padding: var(--space-4);
+  }
+}
