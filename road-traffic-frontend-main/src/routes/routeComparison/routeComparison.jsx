@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { Link } from 'react-router-dom';
 import apiRequest from '../../lib/apiRequest';
 import './routeComparison.css';
 
@@ -113,9 +114,9 @@ const RouteComparison = () => {
                 <p className="route-detail">No data available</p>
               )}
 
-              <a href="/analysis" className="route-analyze-btn">
+              <Link to="/analysis" className="route-analyze-btn">
                 Analyze This Route
-              </a>
+              </Link>
             </div>
           );
         })}

@@ -1,23 +1,24 @@
 import "./homePage.css";
+import { Link } from "react-router-dom";
 import MapComponent from "../../components/mapComponent/mapComponent";
 
 function HomePage() {
   return (
     <div className="homePage">
       <div className="left">
-        <a href="/pothole" className="btn">Report a Pothole</a>
+        <Link to="/pothole" className="btn">Report a Pothole</Link>
         <br />
-        <a href="/complaint" className="btn">Register a Complaint</a>
+        <Link to="/complaint" className="btn">Register a Complaint</Link>
         <br />
-        <a href="/event" className="btn">Register an Event</a>
+        <Link to="/event" className="btn">Register an Event</Link>
         <br />
-        <a href="/traffic-status" className="btn">Update Traffic Status</a>
+        <Link to="/traffic-status" className="btn">Update Traffic Status</Link>
         <br />
-        <a href="/predictive-analysis" className="btn">Traffic Prediction</a>
+        <Link to="/predictive-analysis" className="btn">Traffic Prediction</Link>
         <br />
-        <a href="/analysis" className="btn">Analyze</a>
+        <Link to="/analysis" className="btn">Analyze</Link>
         <br />
-        <a href="/route-comparison" className="btn">Compare Routes</a>
+        <Link to="/route-comparison" className="btn">Compare Routes</Link>
       </div>
       <div className="right">
         <MapComponent />

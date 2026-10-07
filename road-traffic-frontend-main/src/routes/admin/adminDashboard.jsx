@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react'
+import { Link } from 'react-router-dom'
 import apiRequest from '../../lib/apiRequest'
 import './adminDashboard.css'
 
@@ -86,12 +87,12 @@ const AdminDashboard = () => {
       </div>
 
       <div className='admin-btn-grid'>
-        <a href="/admin/analytics" className="btn">Traffic Analytics</a>
-        <a href="/admin/predictions" className="btn">Prediction Accuracy</a>
-        <a href="/admin/potholes" className="btn">View Potholes</a>
-        <a href="/admin/complaints" className="btn">View Complaints</a>
-        <a href="/admin/users" className="btn">Grant Admin role</a>
-        <a href="/admin/construction-timeline" className="btn">Construction Timeline</a>
+        <Link to="/admin/analytics" className="btn">Traffic Analytics</Link>
+        <Link to="/admin/predictions" className="btn">Prediction Accuracy</Link>
+        <Link to="/admin/potholes" className="btn">View Potholes</Link>
+        <Link to="/admin/complaints" className="btn">View Complaints</Link>
+        <Link to="/admin/users" className="btn">Grant Admin role</Link>
+        <Link to="/admin/construction-timeline" className="btn">Construction Timeline</Link>
       </div>
     </div>
   )
