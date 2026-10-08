@@ -1,125 +1,173 @@
-.route-comparison {
-  padding: 30px;
-  font-family: "Lato", sans-serif;
+.route-comparison-page {
+  padding: var(--space-6);
+  max-width: 1200px;
+  margin: 0 auto;
 }
 
-.route-comparison h1 {
-  font-size: 24px;
-  font-weight: 700;
-  color: #333;
-  margin-bottom: 24px;
+.route-comparison-refresh-btn {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-md);
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-medium);
+  padding: var(--space-2) var(--space-3);
+  cursor: pointer;
+  transition: background-color var(--transition-fast), color var(--transition-fast);
+}
+
+.route-comparison-refresh-btn:hover {
+  background-color: var(--color-surface-raised);
+  color: var(--color-text-primary);
 }
 
 .route-cards-grid {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: 20px;
+  gap: var(--space-4);
 }
 
-@media (max-width: 768px) {
-  .route-cards-grid {
-    grid-template-columns: 1fr;
-  }
-}
-
-.route-card {
-  background: #fff;
-  border-radius: 12px;
-  padding: 20px;
-  box-shadow: 0px 4px 12px rgba(0, 0, 0, 0.1);
+.route-compare-card {
+  border: 1px solid var(--color-border);
+  background: var(--color-surface);
   display: flex;
   flex-direction: column;
-  gap: 12px;
-  position: relative;
-  transition: transform 0.3s ease, box-shadow 0.3s ease;
 }
 
-.route-card:hover {
-  transform: translateY(-4px);
-  box-shadow: 0px 8px 24px rgba(0, 0, 0, 0.15);
+.route-card-top {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin-bottom: var(--space-4);
 }
 
 .route-card-title {
-  font-size: 18px;
-  font-weight: 700;
-  color: #333;
+  font-size: var(--font-size-base);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-text-primary);
+  margin: 0;
 }
 
-.route-badge {
+.route-badges-row {
+  display: flex;
+  gap: var(--space-2);
+}
+
+.route-rank-badge {
   display: inline-block;
-  padding: 4px 10px;
-  border-radius: 4px;
-  font-size: 12px;
-  font-weight: 700;
-  color: #fff;
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius-sm);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-semibold);
   align-self: flex-start;
 }
 
-.route-badge.best {
-  background-color: #22c55e;
+.route-rank-badge--best {
+  background-color: var(--traffic-very-low-bg);
+  color: var(--traffic-very-low);
+  border: 1px solid var(--traffic-very-low-border);
 }
 
-.route-badge.worst {
-  background-color: #ef4444;
+.route-rank-badge--worst {
+  background-color: var(--traffic-high-bg);
+  color: var(--traffic-high);
+  border: 1px solid var(--traffic-high-border);
 }
 
-.route-level-badge {
-  display: inline-block;
-  padding: 4px 10px;
-  border-radius: 4px;
-  font-size: 13px;
-  font-weight: 600;
-  color: #fff;
-  align-self: flex-start;
+.route-card-stats {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
 }
 
-.route-detail {
-  font-size: 14px;
-  color: #555;
+.route-score-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
 }
 
-.route-detail strong {
-  color: #333;
+.route-score-value {
+  font-size: var(--font-size-xs);
+  color: var(--color-text-secondary);
+}
+
+.route-score-value strong {
+  font-size: var(--font-size-sm);
+  color: var(--color-text-primary);
+  font-family: var(--font-mono);
 }
 
 .route-score-bar {
-  height: 8px;
-  border-radius: 4px;
-  background: #e5e7eb;
+  height: 6px;
+  border-radius: var(--radius-full);
+  background: var(--color-surface-raised);
+  border: 1px solid var(--color-border-subtle);
   overflow: hidden;
 }
 
 .route-score-fill {
   height: 100%;
-  border-radius: 4px;
-  transition: width 0.8s ease;
+  border-radius: var(--radius-full);
+  transition: width 0.6s ease;
 }
 
-.route-analyze-btn {
-  background-color: #fabc3c;
-  padding: 12px 24px;
-  text-align: center;
+.route-details-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-3) 0;
+  border-top: 1px solid var(--color-border-subtle);
+  border-bottom: 1px solid var(--color-border-subtle);
+}
+
+.route-detail-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: var(--font-size-xs);
+}
+
+.route-detail-label {
+  color: var(--color-text-muted);
+}
+
+.route-detail-value {
+  color: var(--color-text-primary);
+  font-weight: var(--font-weight-medium);
+  font-family: var(--font-mono);
+}
+
+.route-card-nodata {
+  padding: var(--space-4) 0;
+  font-size: var(--font-size-xs);
+  color: var(--color-text-muted);
+  font-style: italic;
+}
+
+.route-card-actions {
+  margin-top: var(--space-4);
+  padding-top: var(--space-2);
+}
+
+.route-analyze-action {
+  display: inline-block;
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-medium);
+  color: var(--color-primary);
   text-decoration: none;
-  color: white;
-  font-weight: 600;
-  border-radius: 8px;
-  font-size: 16px;
-  box-shadow: 0px 4px 10px rgba(0, 0, 0, 0.15);
-  transition: all 0.3s ease;
-  border: none;
-  cursor: pointer;
+  transition: color var(--transition-fast);
 }
 
-.route-analyze-btn:hover {
-  transform: translateY(-2px);
-  background-color: #ffdc73;
-  box-shadow: 0px 6px 15px rgba(0, 0, 0, 0.2);
+.route-analyze-action:hover {
+  text-decoration: underline;
 }
 
-.route-loading {
-  text-align: center;
-  padding: 60px;
-  font-size: 16px;
-  color: #fabc3c;
-  font-weight: bold;
+@media (max-width: 900px) {
+  .route-cards-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .route-comparison-page {
+    padding: var(--space-4);
+  }
 }
