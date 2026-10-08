@@ -246,3 +246,219 @@
     display: inline;
   }
 }
+
+/* ─── Map Layers Panel (Bottom-Left / Mobile Bottom Sheet) ── */
+.home-layers-panel {
+  position: absolute;
+  bottom: var(--space-6);
+  left: var(--space-4);
+  width: 280px;
+  max-width: calc(100vw - var(--space-8));
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-lg);
+  z-index: var(--z-dropdown);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.home-layers-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--space-3) var(--space-4);
+  background-color: var(--color-surface);
+  border-bottom: 1px solid var(--color-border-subtle);
+}
+
+.home-layers-title-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--color-text-primary);
+}
+
+.home-layers-title {
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: 0.02em;
+}
+
+.home-layers-toggle-btn {
+  background: none;
+  border: none;
+  cursor: pointer;
+  font-size: 16px;
+  line-height: 1;
+  color: var(--color-text-secondary);
+  padding: 0 var(--space-1);
+}
+
+.home-layers-body {
+  padding: var(--space-3) var(--space-4);
+  max-height: 320px;
+  overflow-y: auto;
+}
+
+.home-layers-guest-prompt p {
+  font-size: var(--font-size-xs);
+  color: var(--color-text-secondary);
+  line-height: var(--line-height-normal);
+  margin: 0 0 var(--space-2) 0;
+}
+
+.home-layers-signin-link {
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-primary);
+  text-decoration: none;
+}
+
+.home-layers-signin-link:hover {
+  text-decoration: underline;
+}
+
+.home-layers-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.home-layer-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.home-layer-label {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--font-size-xs);
+  color: var(--color-text-primary);
+  cursor: pointer;
+}
+
+.home-layer-label input[type="checkbox"] {
+  accent-color: var(--color-primary);
+}
+
+.home-layer-color-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: var(--radius-full);
+}
+
+.home-layer-meta {
+  font-size: 11px;
+  color: var(--color-text-muted);
+}
+
+.home-layer-tag {
+  font-family: var(--font-mono);
+}
+
+.home-layer-tag.loading {
+  color: var(--color-primary);
+}
+
+.home-layer-retry-btn {
+  background: none;
+  border: none;
+  color: var(--color-danger);
+  font-size: 11px;
+  cursor: pointer;
+  text-decoration: underline;
+}
+
+/* ─── Leaflet Custom Popups ───────────────────────────────── */
+.map-popup-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 180px;
+  max-width: 260px;
+  font-family: var(--font-family);
+  font-size: var(--font-size-xs);
+  color: var(--color-text-primary);
+}
+
+.map-popup-badge {
+  display: inline-block;
+  padding: 2px 6px;
+  border-radius: var(--radius-sm);
+  font-size: 10px;
+  font-weight: var(--font-weight-bold);
+  text-transform: uppercase;
+  margin-bottom: var(--space-1);
+  align-self: flex-start;
+}
+
+.map-popup-badge.construction {
+  background: #fef3c7;
+  color: #b45309;
+}
+
+.map-popup-badge.pothole {
+  background: #fee2e2;
+  color: #b91c1c;
+}
+
+.map-popup-badge.complaint {
+  background: #ede9fe;
+  color: #6d28d9;
+}
+
+.map-popup-badge.event {
+  background: #dbeafe;
+  color: #1d4ed8;
+}
+
+.map-popup-title {
+  margin: 0;
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-semibold);
+}
+
+.map-popup-desc {
+  margin: 0;
+  color: var(--color-text-secondary);
+  font-size: 11px;
+  line-height: var(--line-height-normal);
+}
+
+.map-popup-row {
+  display: flex;
+  justify-content: space-between;
+  font-size: 11px;
+  color: var(--color-text-secondary);
+}
+
+.map-popup-row strong {
+  color: var(--color-text-primary);
+}
+
+.map-popup-image {
+  width: 100%;
+  height: 110px;
+  object-fit: cover;
+  border-radius: var(--radius-sm);
+  margin-bottom: var(--space-1);
+  background: #f1f5f9;
+}
+
+/* Mobile responsive bottom sheet adjustments */
+@media (max-width: 640px) {
+  .home-layers-panel {
+    bottom: var(--space-4);
+    left: var(--space-3);
+    right: auto;
+    width: calc(100vw - var(--space-6) - 140px); /* Leave space for locate/plan buttons */
+  }
+
+  .home-layers-panel.closed {
+    width: auto;
+  }
+}
