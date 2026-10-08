@@ -18,7 +18,7 @@ import './ErrorState.css';
 function ErrorState({
   icon = '⚠',
   title = 'Something went wrong',
-  message = 'We couldn't load this data. Please try again.',
+  message = "We couldn't load this data. Please try again.",
   onRetry,
   action,
   className = '',
