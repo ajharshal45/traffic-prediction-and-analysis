@@ -370,6 +370,62 @@
   overflow: hidden;
 }
 
+/* ─── Map mode (Home / full-screen map experience) ─────────── */
+.app-shell--map-mode {
+  position: relative;
+  overflow: hidden;
+  height: 100vh;
+  height: 100dvh;
+}
+
+.app-main--map-mode {
+  margin-left: 0;
+  margin-top: 0;
+  height: 100%;
+  width: 100%;
+  overflow: hidden;
+  position: relative;
+}
+
+.app-content--map-mode {
+  padding: 0;
+  margin: 0;
+  max-width: none;
+  height: 100%;
+  width: 100%;
+  overflow: hidden;
+}
+
+/* Floating top-left menu toggle button */
+.map-floating-menu-btn {
+  position: absolute;
+  top: var(--space-4);
+  left: var(--space-4);
+  z-index: var(--z-dropdown);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 42px;
+  height: 42px;
+  border-radius: var(--radius-md);
+  background-color: var(--color-surface);
+  color: var(--color-text-primary);
+  border: 1px solid var(--color-border);
+  box-shadow: var(--shadow-md);
+  cursor: pointer;
+  transition: background-color var(--transition-fast), transform var(--transition-fast);
+}
+
+.map-floating-menu-btn:hover {
+  background-color: var(--color-surface-raised);
+  transform: translateY(-1px);
+}
+
+.map-floating-menu-btn:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
 /* ─── Drawer (mobile) ─────────────────────────────────────── */
 .drawer-backdrop {
   position: fixed;

@@ -383,9 +383,11 @@ function AppShell({ children, fullHeight: fullHeightProp }) {
   const openDrawer  = useCallback(() => setDrawerOpen(true),  []);
   const closeDrawer = useCallback(() => setDrawerOpen(false), []);
 
+  const isMapMode = location.pathname === '/';
+
   return (
-    <div className="app-shell">
-      <Sidebar onLogout={handleLogout} />
+    <div className={`app-shell${isMapMode ? ' app-shell--map-mode' : ''}`}>
+      {!isMapMode && <Sidebar onLogout={handleLogout} />}
 
       <Drawer
         open={drawerOpen}
@@ -393,19 +395,29 @@ function AppShell({ children, fullHeight: fullHeightProp }) {
         onLogout={handleLogout}
       />
 
-      <TopBar onMenuClick={openDrawer} onLogout={handleLogout} />
+      {isMapMode ? (
+        <button
+          className="map-floating-menu-btn"
+          onClick={openDrawer}
+          aria-label="Open navigation menu"
+        >
+          <ShellIcon name="menu" aria-hidden="true" />
+        </button>
+      ) : (
+        <TopBar onMenuClick={openDrawer} onLogout={handleLogout} />
+      )}
 
       <main
-        className={`app-main${fullHeight ? ' app-main--full-height' : ''}`}
+        className={`app-main${isMapMode ? ' app-main--map-mode' : fullHeight ? ' app-main--full-height' : ''}`}
       >
         <div
-          className={`app-content${fullHeight ? ' app-content--full-height' : ''}`}
+          className={`app-content${isMapMode ? ' app-content--map-mode' : fullHeight ? ' app-content--full-height' : ''}`}
         >
           {children}
         </div>
       </main>
 
-      <BottomNav onDrawerOpen={openDrawer} />
+      {!isMapMode && <BottomNav onDrawerOpen={openDrawer} />}
     </div>
   );
 }
@@ -419,5 +431,5 @@ function AuthShell({ children }) {
   );
 }
 
-export { AppShell, AuthShell, Sidebar, TopBar };
+export { AppShell, AuthShell, Sidebar, TopBar, Drawer };
 export default AppShell;
