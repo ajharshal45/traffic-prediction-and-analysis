@@ -7,7 +7,7 @@ import Card from '../../components/shared/Card/Card';
 import Button from '../../components/shared/Button/Button';
 import Alert from '../../components/shared/Alert/Alert';
 import ShellIcon from '../../components/shell/icons';
-import './TrafficStatus.css';
+import './trafficStatus.css';
 
 const MapMarker = ({ position, setPosition }) => {
   useMapEvents({
