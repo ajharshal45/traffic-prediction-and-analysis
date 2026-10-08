@@ -399,8 +399,8 @@
 /* Floating top-left menu toggle button */
 .map-floating-menu-btn {
   position: absolute;
-  top: var(--space-4);
-  left: var(--space-4);
+  top: calc(var(--space-4) + var(--space-3));
+  left: calc(var(--space-4) + var(--space-3));
   z-index: var(--z-dropdown);
   display: flex;
   align-items: center;
@@ -414,6 +414,13 @@
   box-shadow: var(--shadow-md);
   cursor: pointer;
   transition: background-color var(--transition-fast), transform var(--transition-fast);
+}
+
+@media (max-width: 640px) {
+  .map-floating-menu-btn {
+    top: calc(var(--space-2) + var(--space-2));
+    left: calc(var(--space-2) + var(--space-2));
+  }
 }
 
 .map-floating-menu-btn:hover {

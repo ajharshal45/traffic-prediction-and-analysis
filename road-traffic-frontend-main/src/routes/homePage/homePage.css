@@ -4,27 +4,34 @@
    ============================================================ */
 
 .home-map-page {
+  --home-map-spacing: var(--space-4);
   position: relative;
   width: 100%;
   height: 100%;
   height: 100dvh;
+  padding: var(--home-map-spacing);
+  box-sizing: border-box;
   overflow: hidden;
   background-color: var(--color-bg);
 }
 
 .home-map-canvas {
   position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
+  inset: var(--home-map-spacing);
+  width: auto;
+  height: auto;
+  border-radius: var(--radius-xl);
+  border: 1px solid var(--color-border);
+  box-shadow: 0 4px 20px rgba(15, 23, 42, 0.08);
+  overflow: hidden;
   z-index: var(--z-base);
 }
 
 /* Floating Top-Right: Auth / User Account Widget */
 .home-floating-top-right {
   position: absolute;
-  top: var(--space-4);
-  right: var(--space-4);
+  top: calc(var(--home-map-spacing) + var(--space-3));
+  right: calc(var(--home-map-spacing) + var(--space-3));
   z-index: var(--z-dropdown);
   display: flex;
   align-items: center;
@@ -181,8 +188,8 @@
 /* Floating Bottom-Right Controls */
 .home-floating-bottom-right {
   position: absolute;
-  bottom: var(--space-6);
-  right: var(--space-4);
+  bottom: calc(var(--home-map-spacing) + var(--space-4));
+  right: calc(var(--home-map-spacing) + var(--space-3));
   z-index: var(--z-dropdown);
   display: flex;
   align-items: center;
@@ -239,8 +246,8 @@
 /* ─── Map Layers & Routes Panel (Bottom-Left / Mobile Bottom Sheet) ── */
 .home-layers-panel {
   position: absolute;
-  bottom: var(--space-6);
-  left: var(--space-4);
+  bottom: calc(var(--home-map-spacing) + var(--space-4));
+  left: calc(var(--home-map-spacing) + var(--space-3));
   width: 320px;
   max-width: calc(100vw - var(--space-8));
   background-color: var(--color-surface);
@@ -507,14 +514,22 @@
 
 /* Mobile responsive bottom sheet adjustments */
 @media (max-width: 640px) {
+  .home-map-page {
+    --home-map-spacing: var(--space-2);
+  }
+
+  .home-map-canvas {
+    border-radius: var(--radius-lg);
+  }
+
   .home-floating-bottom-right {
-    bottom: var(--space-4);
-    right: var(--space-3);
+    bottom: calc(var(--home-map-spacing) + var(--space-3));
+    right: calc(var(--home-map-spacing) + var(--space-2));
   }
 
   .home-layers-panel {
-    bottom: var(--space-4);
-    left: var(--space-3);
+    bottom: calc(var(--home-map-spacing) + var(--space-3));
+    left: calc(var(--home-map-spacing) + var(--space-2));
     right: auto;
     width: calc(100vw - var(--space-6) - 150px);
   }
