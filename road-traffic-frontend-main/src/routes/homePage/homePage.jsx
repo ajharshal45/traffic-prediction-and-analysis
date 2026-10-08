@@ -6,7 +6,7 @@ import apiRequest from '../../lib/apiRequest';
 import MapComponent from '../../components/mapComponent/mapComponent';
 import ShellIcon from '../../components/shell/icons';
 import { createLayerIcon } from '../../components/mapComponent/layerIcons';
-import Skeleton from '../../components/shared/Skeleton/Skeleton';
+import TrafficBadge from '../../components/shared/TrafficBadge/TrafficBadge';
 import './homePage.css';
 
 const LAYER_CONFIG = [
@@ -14,6 +14,14 @@ const LAYER_CONFIG = [
   { id: 'potholes',     label: 'Potholes',     color: '#ef4444', defaultOn: false },
   { id: 'complaints',   label: 'Complaints',   color: '#8b5cf6', defaultOn: false },
   { id: 'events',       label: 'Events',       color: '#3b82f6', defaultOn: false },
+];
+
+const MONITORED_ROUTES = [
+  { id: 'Hinjewadi-Swargate', name: 'Hinjewadi → Swargate' },
+  { id: 'Katraj-Kondhwa', name: 'Katraj → Kondhwa' },
+  { id: 'Kondhwa-Hinjewadi', name: 'Kondhwa → Hinjewadi' },
+  { id: 'Kothrud-Shivajinagar', name: 'Kothrud → Shivajinagar' },
+  { id: 'Swargate-Katraj', name: 'Swargate → Katraj' },
 ];
 
 const MAX_ITEMS_PER_LAYER = 300;
@@ -26,6 +34,7 @@ function HomePage() {
   // Floating controls state
   const [userMenuOpen, setUserMenuOpen] = useState(false);
   const [panelOpen, setPanelOpen] = useState(true);
+  const [activeTab, setActiveTab] = useState('layers'); // 'layers' | 'routes'
 
   // Layers state
   const [activeLayers, setActiveLayers] = useState({
@@ -40,6 +49,14 @@ function HomePage() {
     potholes:     { items: [], total: 0, loading: false, error: null, fetched: false },
     complaints:   { items: [], total: 0, loading: false, error: null, fetched: false },
     events:       { items: [], total: 0, loading: false, error: null, fetched: false },
+  });
+
+  // Corridors condition state
+  const [routesData, setRoutesData] = useState({
+    items: [],
+    loading: false,
+    error: null,
+    fetched: false,
   });
 
   const handleLogout = async () => {
@@ -71,7 +88,6 @@ function HomePage() {
       if (layerId === 'construction') {
         const res = await apiRequest.get('/construction/getAllConstructionProjects');
         const raw = Array.isArray(res.data) ? res.data : [];
-        // Active only, sort by createdAt desc
         const active = raw.filter((c) => c.status === 'active' || !c.status);
         active.sort((a, b) => new Date(b.createdAt || b.startDate) - new Date(a.createdAt || a.startDate));
         const total = active.length;
@@ -137,7 +153,6 @@ function HomePage() {
         const res = await apiRequest.get('/event/getEventData');
         const raw = Array.isArray(res.data) ? res.data : [];
         const now = new Date();
-        // Hide events whose endTime is in the past
         const ongoing = raw.filter((e) => !e.endTime || new Date(e.endTime) >= now);
         ongoing.sort((a, b) => new Date(b.startTime) - new Date(a.startTime));
         const total = ongoing.length;
@@ -167,10 +182,43 @@ function HomePage() {
     }
   };
 
-  // On mount: if logged in and Construction is active by default, fetch it
+  // Fetch the 5 corridor conditions lazily when switching to routes tab or on mount
+  const fetchRouteConditions = async () => {
+    if (!currentUser) return;
+    setRoutesData((prev) => ({ ...prev, loading: true, error: null }));
+
+    try {
+      const results = await Promise.all(
+        MONITORED_ROUTES.map(async (route) => {
+          try {
+            const res = await apiRequest.get(`/analytics/trends?route=${route.id}&days=7`);
+            const dataArr = res.data?.data || [];
+            const latest = dataArr.length > 0 ? dataArr[dataArr.length - 1] : null;
+            return {
+              ...route,
+              avgScore: latest?.avgScore != null ? Math.round(latest.avgScore) : null,
+              peakSlot: latest?.peakSlot || 'N/A',
+            };
+          } catch {
+            return { ...route, avgScore: null, peakSlot: 'N/A' };
+          }
+        })
+      );
+      setRoutesData({ items: results, loading: false, error: null, fetched: true });
+    } catch (err) {
+      setRoutesData((prev) => ({ ...prev, loading: false, error: 'Failed to load routes' }));
+    }
+  };
+
+  // Initial load when logged in
   useEffect(() => {
-    if (currentUser && activeLayers.construction && !layerData.construction.fetched) {
-      fetchLayer('construction');
+    if (currentUser) {
+      if (activeLayers.construction && !layerData.construction.fetched) {
+        fetchLayer('construction');
+      }
+      if (!routesData.fetched && !routesData.loading) {
+        fetchRouteConditions();
+      }
     }
   }, [currentUser]);
 
@@ -178,7 +226,6 @@ function HomePage() {
     const nextState = !activeLayers[layerId];
     setActiveLayers((prev) => ({ ...prev, [layerId]: nextState }));
 
-    // If enabling and hasn't been fetched yet, fetch lazily
     if (nextState && !layerData[layerId].fetched && !layerData[layerId].loading) {
       fetchLayer(layerId);
     }
@@ -350,17 +397,35 @@ function HomePage() {
         </button>
       </div>
 
-      {/* 4. Collapsible Map Layers Panel (Bottom-Left on desktop, Bottom Sheet on mobile) */}
+      {/* 4. Collapsible Map Layers & Route Conditions Panel */}
       <div className={`home-layers-panel ${panelOpen ? 'open' : 'closed'}`}>
         <div className="home-layers-header">
-          <div className="home-layers-title-row">
-            <ShellIcon name="layers" aria-hidden="true" />
-            <span className="home-layers-title">Map Layers</span>
+          <div className="home-panel-tabs">
+            <button
+              className={`home-tab-btn ${activeTab === 'layers' ? 'active' : ''}`}
+              onClick={() => setActiveTab('layers')}
+            >
+              <ShellIcon name="layers" aria-hidden="true" />
+              <span>Layers</span>
+            </button>
+            <button
+              className={`home-tab-btn ${activeTab === 'routes' ? 'active' : ''}`}
+              onClick={() => {
+                setActiveTab('routes');
+                if (currentUser && !routesData.fetched && !routesData.loading) {
+                  fetchRouteConditions();
+                }
+              }}
+            >
+              <ShellIcon name="routeComparison" aria-hidden="true" />
+              <span>Corridors</span>
+            </button>
           </div>
+
           <button
             className="home-layers-toggle-btn"
             onClick={() => setPanelOpen((prev) => !prev)}
-            aria-label={panelOpen ? 'Collapse layers panel' : 'Expand layers panel'}
+            aria-label={panelOpen ? 'Collapse panel' : 'Expand panel'}
           >
             {panelOpen ? '–' : '+'}
           </button>
@@ -370,12 +435,12 @@ function HomePage() {
           <div className="home-layers-body">
             {!currentUser ? (
               <div className="home-layers-guest-prompt">
-                <p>Sign in to view real-time traffic overlays, pothole reports, and active construction zones.</p>
+                <p>Sign in to view real-time traffic overlays, hazard reports, and automated corridor conditions.</p>
                 <Link to="/login" className="home-layers-signin-link">
                   Sign in
                 </Link>
               </div>
-            ) : (
+            ) : activeTab === 'layers' ? (
               <div className="home-layers-list">
                 {LAYER_CONFIG.map((layer) => {
                   const state = layerData[layer.id];
@@ -419,6 +484,35 @@ function HomePage() {
                     </div>
                   );
                 })}
+              </div>
+            ) : (
+              <div className="home-routes-list">
+                {routesData.loading ? (
+                  <div className="home-routes-loading">Loading corridors…</div>
+                ) : routesData.error ? (
+                  <div className="home-routes-error">
+                    <span>{routesData.error}</span>
+                    <button onClick={fetchRouteConditions}>Retry</button>
+                  </div>
+                ) : (
+                  <>
+                    <div className="home-routes-items">
+                      {routesData.items.map((route) => (
+                        <div key={route.id} className="home-route-row">
+                          <span className="home-route-name">{route.name}</span>
+                          {route.avgScore != null ? (
+                            <TrafficBadge score={route.avgScore} showScore={true} />
+                          ) : (
+                            <span className="home-route-no-data">N/A</span>
+                          )}
+                        </div>
+                      ))}
+                    </div>
+                    <Link to="/route-comparison" className="home-routes-more-link">
+                      Detailed comparison →
+                    </Link>
+                  </>
+                )}
               </div>
             )}
           </div>

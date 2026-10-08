@@ -236,23 +236,12 @@
   outline-offset: 2px;
 }
 
-@media (max-width: 640px) {
-  .home-floating-bottom-right {
-    bottom: var(--space-4);
-    right: var(--space-3);
-  }
-
-  .home-plan-route-btn span {
-    display: inline;
-  }
-}
-
-/* ─── Map Layers Panel (Bottom-Left / Mobile Bottom Sheet) ── */
+/* ─── Map Layers & Routes Panel (Bottom-Left / Mobile Bottom Sheet) ── */
 .home-layers-panel {
   position: absolute;
   bottom: var(--space-6);
   left: var(--space-4);
-  width: 280px;
+  width: 320px;
   max-width: calc(100vw - var(--space-8));
   background-color: var(--color-surface);
   border: 1px solid var(--color-border);
@@ -268,22 +257,36 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: var(--space-3) var(--space-4);
+  padding: var(--space-2) var(--space-3);
   background-color: var(--color-surface);
   border-bottom: 1px solid var(--color-border-subtle);
 }
 
-.home-layers-title-row {
+.home-panel-tabs {
   display: flex;
   align-items: center;
-  gap: var(--space-2);
-  color: var(--color-text-primary);
+  gap: var(--space-1);
 }
 
-.home-layers-title {
+.home-tab-btn {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: var(--space-1) var(--space-2);
+  border: none;
+  background: none;
+  border-radius: var(--radius-sm);
   font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-medium);
+  color: var(--color-text-secondary);
+  cursor: pointer;
+  transition: color var(--transition-fast), background-color var(--transition-fast);
+}
+
+.home-tab-btn.active {
+  color: var(--color-primary);
+  background-color: var(--color-primary-subtle);
   font-weight: var(--font-weight-semibold);
-  letter-spacing: 0.02em;
 }
 
 .home-layers-toggle-btn {
@@ -373,6 +376,59 @@
   text-decoration: underline;
 }
 
+/* Corridors list inside panel */
+.home-routes-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.home-routes-items {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.home-route-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  font-size: var(--font-size-xs);
+  padding: var(--space-1) 0;
+  border-bottom: 1px solid var(--color-border-subtle);
+}
+
+.home-route-name {
+  color: var(--color-text-primary);
+  font-weight: var(--font-weight-medium);
+}
+
+.home-route-no-data {
+  color: var(--color-text-muted);
+  font-size: 11px;
+}
+
+.home-routes-more-link {
+  font-size: 11px;
+  font-weight: var(--font-weight-medium);
+  color: var(--color-primary);
+  text-decoration: none;
+  margin-top: var(--space-2);
+  align-self: flex-end;
+}
+
+.home-routes-more-link:hover {
+  text-decoration: underline;
+}
+
+.home-routes-loading,
+.home-routes-error {
+  font-size: var(--font-size-xs);
+  color: var(--color-text-muted);
+  padding: var(--space-2) 0;
+}
+
 /* ─── Leaflet Custom Popups ───────────────────────────────── */
 .map-popup-card {
   display: flex;
@@ -451,11 +507,16 @@
 
 /* Mobile responsive bottom sheet adjustments */
 @media (max-width: 640px) {
+  .home-floating-bottom-right {
+    bottom: var(--space-4);
+    right: var(--space-3);
+  }
+
   .home-layers-panel {
     bottom: var(--space-4);
     left: var(--space-3);
     right: auto;
-    width: calc(100vw - var(--space-6) - 140px); /* Leave space for locate/plan buttons */
+    width: calc(100vw - var(--space-6) - 150px);
   }
 
   .home-layers-panel.closed {
