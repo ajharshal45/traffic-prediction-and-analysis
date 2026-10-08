@@ -11,7 +11,7 @@
  * Props for AppShell:
  *   fullHeight — boolean. When true the content area gets a definite
  *     height (100vh − topbar) so child maps render at known size.
- *     Use for: /analysis, /predictive-analysis, /traffic-status, /event.
+ *     Use for: /analysis, /traffic-status, /event.
  *     Default false → natural document flow, page scrolls normally.
  */
 
@@ -349,7 +349,6 @@ function BottomNav({ onDrawerOpen }) {
  */
 const FULL_HEIGHT_PATHS = [
   '/analysis',
-  '/predictive-analysis',
   '/traffic-status',
   '/event',
 ];

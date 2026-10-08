@@ -16,6 +16,7 @@ const TrafficPrediction = () => {
     const sourceAutocomplete = useRef(null);
     const destinationAutocomplete = useRef(null);
     const googleMapRef = useRef(null);
+    const mapContainerRef = useRef(null);
     const apiKey = import.meta.env.VITE_GOOGLE_MAPS_API_KEY;
     const [directionsRenderer, setDirectionsRenderer] = useState(null);
     const [message, setMessage] = useState(false);
@@ -45,17 +46,22 @@ const TrafficPrediction = () => {
     const loadGoogleMapsScript = () => {
         return new Promise((resolve, reject) => {
             // Check if Google Maps is already loaded
-            if (window.google && window.google.maps) {
+            if (window.google && window.google.maps && window.google.maps.Map) {
                 resolve();
                 return;
             }
 
             // Prevent multiple script loading attempts
             if (document.querySelector('script[src*="maps.googleapis.com"]')) {
+                let attempts = 0;
                 const checkGoogle = setInterval(() => {
-                    if (window.google && window.google.maps) {
+                    attempts++;
+                    if (window.google && window.google.maps && window.google.maps.Map) {
                         clearInterval(checkGoogle);
                         resolve();
+                    } else if (attempts > 50) {
+                        clearInterval(checkGoogle);
+                        reject(new Error('Timeout waiting for Google Maps API'));
                     }
                 }, 200);
                 return;
@@ -67,10 +73,15 @@ const TrafficPrediction = () => {
             script.defer = true;
 
             script.onload = () => {
+                let attempts = 0;
                 const checkGoogle = setInterval(() => {
-                    if (window.google && window.google.maps) {
+                    attempts++;
+                    if (window.google && window.google.maps && window.google.maps.Map) {
                         clearInterval(checkGoogle);
                         resolve();
+                    } else if (attempts > 50) {
+                        clearInterval(checkGoogle);
+                        reject(new Error('Timeout waiting for Google Maps API after load'));
                     }
                 }, 200);
             };
@@ -93,7 +104,7 @@ const TrafficPrediction = () => {
             await loadGoogleMapsScript();
 
             // Wait for the map container to be available
-            const mapContainer = document.getElementById('googleMap');
+            const mapContainer = mapContainerRef.current || document.getElementById('googleMap');
             if (!mapContainer) {
                 console.error('Map container not found. Retrying...');
                 return;
@@ -112,6 +123,11 @@ const TrafficPrediction = () => {
 
             const map = new window.google.maps.Map(mapContainer, mapOptions);
             googleMapRef.current = map;
+
+            // Trigger resize once idle so tiles render immediately
+            window.google.maps.event.addListenerOnce(map, 'idle', () => {
+                window.google.maps.event.trigger(map, 'resize');
+            });
 
             // Add layers and renderers safely
             if (window.google.maps.TrafficLayer) {
@@ -141,6 +157,7 @@ const TrafficPrediction = () => {
     };
 
     const updateEndpointMarkers = () => {
+        if (!googleMapRef.current || !window.google?.maps) return;
         // Clear existing endpoint markers
         if (sourceMarkerRef.current) sourceMarkerRef.current.setMap(null);
         if (destinationMarkerRef.current) destinationMarkerRef.current.setMap(null);
@@ -151,7 +168,7 @@ const TrafficPrediction = () => {
                 position: sourceCoords,
                 map: googleMapRef.current,
                 icon: {
-                    url: 'http://maps.google.com/mapfiles/ms/icons/green-dot.png',
+                    url: 'https://maps.google.com/mapfiles/ms/icons/green-dot.png',
                     scaledSize: new window.google.maps.Size(35, 35)
                 },
                 title: 'Source'
@@ -164,7 +181,7 @@ const TrafficPrediction = () => {
                 position: destinationCoords,
                 map: googleMapRef.current,
                 icon: {
-                    url: 'http://maps.google.com/mapfiles/ms/icons/red-dot.png',
+                    url: 'https://maps.google.com/mapfiles/ms/icons/red-dot.png',
                     scaledSize: new window.google.maps.Size(35, 35)
                 },
                 title: 'Destination'
@@ -462,8 +479,11 @@ const TrafficPrediction = () => {
                 </button>
             </div>
 
-            <div className='map'>
-                <div id="googleMap" style={{ height: '460px', width: '100%', border: '2.5px solid black' }}></div>
+            <div className="map">
+                <div
+                    ref={mapContainerRef}
+                    id="googleMap"
+                />
             </div>
 
             <div className="input-group">
