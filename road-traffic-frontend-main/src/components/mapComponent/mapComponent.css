@@ -11,10 +11,10 @@
   background-color: #e2e8f0;
 }
 
-/* Ensure Leaflet controls don't overlap with our floating action widgets */
+/* Ensure Leaflet controls sit cleanly inside the map canvas */
 .map-leaflet-instance .leaflet-top.leaflet-left {
-  top: 72px; /* Clears top-left menu button */
-  left: var(--space-4);
+  top: var(--space-3);
+  left: var(--space-3);
 }
 
 .map-leaflet-instance .leaflet-bottom.leaflet-right {

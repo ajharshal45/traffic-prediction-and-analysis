@@ -399,8 +399,8 @@
 /* Floating top-left menu toggle button */
 .map-floating-menu-btn {
   position: absolute;
-  top: calc(var(--space-4) + var(--space-3));
-  left: calc(var(--space-4) + var(--space-3));
+  top: 14px;
+  left: var(--space-4);
   z-index: var(--z-dropdown);
   display: flex;
   align-items: center;
@@ -418,8 +418,10 @@
 
 @media (max-width: 640px) {
   .map-floating-menu-btn {
-    top: calc(var(--space-2) + var(--space-2));
-    left: calc(var(--space-2) + var(--space-2));
+    top: 8px;
+    left: var(--space-2);
+    width: 38px;
+    height: 38px;
   }
 }
 

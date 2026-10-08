@@ -4,12 +4,10 @@
    ============================================================ */
 
 .home-map-page {
-  --home-map-spacing: var(--space-4);
   position: relative;
   width: 100%;
   height: 100%;
   height: 100dvh;
-  padding: var(--home-map-spacing);
   box-sizing: border-box;
   overflow: hidden;
   background-color: var(--color-bg);
@@ -17,7 +15,10 @@
 
 .home-map-canvas {
   position: absolute;
-  inset: var(--home-map-spacing);
+  top: 66px;
+  bottom: 68px;
+  left: var(--space-4);
+  right: var(--space-4);
   width: auto;
   height: auto;
   border-radius: var(--radius-xl);
@@ -27,11 +28,11 @@
   z-index: var(--z-base);
 }
 
-/* Floating Top-Right: Auth / User Account Widget */
+/* Top-Right: Auth / User Account Widget */
 .home-floating-top-right {
   position: absolute;
-  top: calc(var(--home-map-spacing) + var(--space-3));
-  right: calc(var(--home-map-spacing) + var(--space-3));
+  top: 14px;
+  right: var(--space-4);
   z-index: var(--z-dropdown);
   display: flex;
   align-items: center;
@@ -185,11 +186,11 @@
   background-color: var(--color-danger-subtle);
 }
 
-/* Floating Bottom-Right Controls */
+/* Floating Bottom-Right Controls (Downside Make Plan Card) */
 .home-floating-bottom-right {
   position: absolute;
-  bottom: calc(var(--home-map-spacing) + var(--space-4));
-  right: calc(var(--home-map-spacing) + var(--space-3));
+  bottom: 14px;
+  right: var(--space-4);
   z-index: var(--z-dropdown);
   display: flex;
   align-items: center;
@@ -246,8 +247,8 @@
 /* ─── Map Layers & Routes Panel (Bottom-Left / Mobile Bottom Sheet) ── */
 .home-layers-panel {
   position: absolute;
-  bottom: calc(var(--home-map-spacing) + var(--space-4));
-  left: calc(var(--home-map-spacing) + var(--space-3));
+  bottom: 14px;
+  left: var(--space-4);
   width: 320px;
   max-width: calc(100vw - var(--space-8));
   background-color: var(--color-surface);
@@ -512,26 +513,31 @@
   background: #f1f5f9;
 }
 
-/* Mobile responsive bottom sheet adjustments */
+/* Mobile responsive adjustments */
 @media (max-width: 640px) {
-  .home-map-page {
-    --home-map-spacing: var(--space-2);
-  }
-
   .home-map-canvas {
+    top: 56px;
+    bottom: 64px;
+    left: var(--space-2);
+    right: var(--space-2);
     border-radius: var(--radius-lg);
   }
 
+  .home-floating-top-right {
+    top: 8px;
+    right: var(--space-2);
+  }
+
   .home-floating-bottom-right {
-    bottom: calc(var(--home-map-spacing) + var(--space-3));
-    right: calc(var(--home-map-spacing) + var(--space-2));
+    bottom: 8px;
+    right: var(--space-2);
   }
 
   .home-layers-panel {
-    bottom: calc(var(--home-map-spacing) + var(--space-3));
-    left: calc(var(--home-map-spacing) + var(--space-2));
+    bottom: 8px;
+    left: var(--space-2);
     right: auto;
-    width: calc(100vw - var(--space-6) - 150px);
+    width: calc(100vw - var(--space-4) - 150px);
   }
 
   .home-layers-panel.closed {
