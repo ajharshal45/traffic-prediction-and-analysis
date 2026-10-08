@@ -232,6 +232,24 @@ export const ICONS = {
     </svg>
   ),
 
+  /** Locate / GPS crosshair */
+  locate: (p) => (
+    <svg {...props} {...p}>
+      <circle cx="10" cy="10" r="6" />
+      <path d="M10 1v3M10 16v3M1 10h3M16 10h3" />
+      <circle cx="10" cy="10" r="1.5" fill="currentColor" />
+    </svg>
+  ),
+
+  /** Layers icon */
+  layers: (p) => (
+    <svg {...props} {...p}>
+      <path d="M10 2L2 6.5l8 4.5 8-4.5L10 2z" />
+      <path d="M2 11l8 4.5 8-4.5" />
+      <path d="M2 15.5l8 4.5 8-4.5" />
+    </svg>
+  ),
+
   /** More (ellipsis — bottom nav overflow) */
   more: (p) => (
     <svg {...props} {...p}>

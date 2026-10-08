@@ -1,298 +1,248 @@
-.home-dashboard {
-  padding: var(--space-6);
-  max-width: 1440px;
-  margin: 0 auto;
+/* ============================================================
+   src/routes/homePage/homePage.css
+   Full-screen map mode styling & floating widgets
+   ============================================================ */
+
+.home-map-page {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  height: 100dvh;
+  overflow: hidden;
+  background-color: var(--color-bg);
 }
 
-.home-main-layout {
-  display: grid;
-  grid-template-columns: 1fr 420px;
-  gap: var(--space-6);
-  align-items: start;
+.home-map-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: var(--z-base);
 }
 
-.home-left-col {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-6);
-  min-width: 0;
-}
-
-.home-right-col {
-  min-width: 0;
-  position: sticky;
-  top: calc(var(--nav-topbar-height) + var(--space-4));
-}
-
-.home-section {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-3);
-}
-
-.home-section-header {
+/* Floating Top-Right: Auth / User Account Widget */
+.home-floating-top-right {
+  position: absolute;
+  top: var(--space-4);
+  right: var(--space-4);
+  z-index: var(--z-dropdown);
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  gap: var(--space-2);
 }
 
-.home-section-title {
-  font-size: var(--font-size-base);
-  font-weight: var(--font-weight-semibold);
-  color: var(--color-text-primary);
-  margin: 0;
+.home-auth-buttons {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  background-color: var(--color-surface);
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--color-border);
+  box-shadow: var(--shadow-md);
 }
 
-.home-section-link {
+.home-login-btn {
   font-size: var(--font-size-xs);
   font-weight: var(--font-weight-medium);
-  color: var(--color-primary);
+  color: var(--color-text-secondary);
+  padding: var(--space-1) var(--space-3);
+  border-radius: var(--radius-md);
   text-decoration: none;
+  transition: color var(--transition-fast), background-color var(--transition-fast);
 }
 
-.home-section-link:hover {
-  text-decoration: underline;
+.home-login-btn:hover {
+  color: var(--color-text-primary);
+  background-color: var(--color-surface-raised);
 }
 
-/* Quick Actions Grid */
-.home-quick-actions-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-  gap: var(--space-3);
+.home-register-btn {
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-medium);
+  background-color: var(--color-primary);
+  color: var(--color-text-inverse) !important;
+  padding: var(--space-1) var(--space-3);
+  border-radius: var(--radius-md);
+  text-decoration: none;
+  transition: background-color var(--transition-fast);
 }
 
-.quick-action-card {
+.home-register-btn:hover {
+  background-color: var(--color-primary-hover);
+}
+
+/* User Profile Menu */
+.home-user-menu-wrapper {
+  position: relative;
+}
+
+.home-user-avatar-btn {
   display: flex;
-  align-items: flex-start;
-  gap: var(--space-3);
-  padding: var(--space-4);
-  background: var(--color-surface);
+  align-items: center;
+  gap: var(--space-2);
+  background-color: var(--color-surface);
   border: 1px solid var(--color-border);
-  border-radius: var(--radius-lg);
-  text-decoration: none;
-  transition: border-color var(--transition-fast), background-color var(--transition-fast), transform var(--transition-fast);
+  border-radius: var(--radius-full);
+  padding: var(--space-1) var(--space-3) var(--space-1) var(--space-1);
+  box-shadow: var(--shadow-md);
+  cursor: pointer;
+  transition: background-color var(--transition-fast), transform var(--transition-fast);
 }
 
-.quick-action-card:hover {
-  border-color: var(--color-border-strong);
+.home-user-avatar-btn:hover {
   background-color: var(--color-surface-raised);
   transform: translateY(-1px);
 }
 
-.quick-action-icon {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 36px;
-  height: 36px;
-  border-radius: var(--radius-md);
-  background: var(--color-primary-subtle);
-  color: var(--color-primary);
-  flex-shrink: 0;
-}
-
-.quick-action-text {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-1);
-}
-
-.quick-action-title {
-  font-size: var(--font-size-sm);
-  font-weight: var(--font-weight-semibold);
-  color: var(--color-text-primary);
-}
-
-.quick-action-desc {
-  font-size: var(--font-size-xs);
-  color: var(--color-text-secondary);
-  line-height: var(--line-height-normal);
-}
-
-/* Auth Prompt Card */
-.home-auth-prompt {
-  display: flex;
-  align-items: center;
-  gap: var(--space-4);
-  padding: var(--space-5);
-  background: var(--color-surface);
-  border: 1px dashed var(--color-border-strong);
-  border-radius: var(--radius-lg);
-}
-
-.home-auth-prompt__icon {
-  width: 44px;
-  height: 44px;
-  border-radius: var(--radius-md);
-  background: var(--color-primary-subtle);
+.home-user-avatar {
+  width: 28px;
+  height: 28px;
+  border-radius: var(--radius-full);
+  background-color: var(--color-primary-subtle);
   color: var(--color-primary);
   display: flex;
   align-items: center;
   justify-content: center;
-  flex-shrink: 0;
-}
-
-.home-auth-prompt__content {
-  flex: 1;
-}
-
-.home-auth-prompt__content h3 {
-  font-size: var(--font-size-sm);
-  font-weight: var(--font-weight-semibold);
-  color: var(--color-text-primary);
-  margin: 0 0 var(--space-1) 0;
-}
-
-.home-auth-prompt__content p {
+  font-weight: var(--font-weight-bold);
   font-size: var(--font-size-xs);
-  color: var(--color-text-secondary);
-  margin: 0;
 }
 
-.home-auth-prompt__btn {
-  padding: var(--space-2) var(--space-4);
-  background: var(--color-primary);
-  color: var(--color-text-inverse) !important;
+.home-user-name {
   font-size: var(--font-size-xs);
   font-weight: var(--font-weight-medium);
+  color: var(--color-text-primary);
+}
+
+.home-user-dropdown {
+  position: absolute;
+  top: calc(100% + var(--space-2));
+  right: 0;
+  width: 200px;
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-lg);
+  padding: var(--space-2);
+  display: flex;
+  flex-direction: column;
+  z-index: var(--z-modal);
+}
+
+.home-user-dropdown-header {
+  padding: var(--space-2);
+  display: flex;
+  flex-direction: column;
+}
+
+.home-user-dropdown-header strong {
+  font-size: var(--font-size-sm);
+  color: var(--color-text-primary);
+}
+
+.home-user-dropdown-header span {
+  font-size: var(--font-size-xs);
+  color: var(--color-text-muted);
+}
+
+.home-user-dropdown-divider {
+  height: 1px;
+  background-color: var(--color-border-subtle);
+  margin: var(--space-1) 0;
+}
+
+.home-user-dropdown-item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  width: 100%;
+  padding: var(--space-2);
+  border: none;
+  background: none;
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-medium);
+  font-family: var(--font-family);
   border-radius: var(--radius-md);
-  text-decoration: none;
-  white-space: nowrap;
-  transition: background-color var(--transition-fast);
+  cursor: pointer;
+  color: var(--color-text-secondary);
+  transition: color var(--transition-fast), background-color var(--transition-fast);
 }
 
-.home-auth-prompt__btn:hover {
-  background: var(--color-primary-hover);
+.home-user-dropdown-item:hover {
+  background-color: var(--color-surface-raised);
+  color: var(--color-text-primary);
 }
 
-/* Route Conditions Cards Grid */
-.home-routes-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+.home-user-dropdown-item.logout:hover {
+  color: var(--color-danger);
+  background-color: var(--color-danger-subtle);
+}
+
+/* Floating Bottom-Right Controls */
+.home-floating-bottom-right {
+  position: absolute;
+  bottom: var(--space-6);
+  right: var(--space-4);
+  z-index: var(--z-dropdown);
+  display: flex;
+  align-items: center;
   gap: var(--space-3);
 }
 
-.home-route-card {
-  border: 1px solid var(--color-border);
-  background: var(--color-surface);
-}
-
-.home-route-header {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: var(--space-2);
-  margin-bottom: var(--space-3);
-}
-
-.home-route-name {
-  font-size: var(--font-size-sm);
-  font-weight: var(--font-weight-semibold);
-  color: var(--color-text-primary);
-}
-
-.home-route-meta {
+.home-plan-route-btn {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  font-size: var(--font-size-xs);
-  color: var(--color-text-secondary);
-  padding-top: var(--space-2);
-  border-top: 1px solid var(--color-border-subtle);
-}
-
-.home-route-slot strong {
-  color: var(--color-text-primary);
-  font-family: var(--font-mono);
-}
-
-.home-route-link {
-  color: var(--color-primary);
-  font-weight: var(--font-weight-medium);
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-4);
+  background-color: var(--color-primary);
+  color: var(--color-text-inverse) !important;
+  border-radius: var(--radius-full);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
+  box-shadow: var(--shadow-lg);
   text-decoration: none;
+  transition: background-color var(--transition-fast), transform var(--transition-fast);
 }
 
-.home-route-link:hover {
-  text-decoration: underline;
+.home-plan-route-btn:hover {
+  background-color: var(--color-primary-hover);
+  transform: translateY(-2px);
 }
 
-.home-route-empty {
-  font-size: var(--font-size-xs);
-  color: var(--color-text-muted);
-  font-style: italic;
-}
-
-/* Map Section */
-.home-map-section {
-  background: var(--color-surface);
+.home-locate-btn {
+  width: 44px;
+  height: 44px;
+  border-radius: var(--radius-full);
+  background-color: var(--color-surface);
   border: 1px solid var(--color-border);
-  border-radius: var(--radius-lg);
-  padding: var(--space-4);
-  overflow: hidden;
-}
-
-.home-map-header {
+  color: var(--color-text-primary);
+  box-shadow: var(--shadow-md);
+  cursor: pointer;
   display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  margin-bottom: var(--space-3);
+  align-items: center;
+  justify-content: center;
+  transition: background-color var(--transition-fast), transform var(--transition-fast);
 }
 
-.home-map-subtitle {
-  font-size: var(--font-size-xs);
-  color: var(--color-text-muted);
+.home-locate-btn:hover {
+  background-color: var(--color-surface-raised);
+  transform: translateY(-1px);
 }
 
-.home-map-container {
-  height: 440px;
-  border-radius: var(--radius-md);
-  overflow: hidden;
-  border: 1px solid var(--color-border-subtle);
-}
-
-.home-map-container .map-container {
-  height: 100%;
-  width: 100%;
-  border: none;
-  border-radius: 0;
-  box-shadow: none;
-}
-
-/* Responsive adjustments */
-@media (max-width: 1024px) {
-  .home-main-layout {
-    grid-template-columns: 1fr;
-  }
-
-  .home-right-col {
-    position: static;
-  }
-
-  .home-map-container {
-    height: 340px;
-  }
+.home-locate-btn:focus-visible,
+.home-plan-route-btn:focus-visible,
+.home-user-avatar-btn:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
 }
 
 @media (max-width: 640px) {
-  .home-dashboard {
-    padding: var(--space-4);
+  .home-floating-bottom-right {
+    bottom: var(--space-4);
+    right: var(--space-3);
   }
 
-  .home-quick-actions-grid {
-    grid-template-columns: 1fr;
-  }
-
-  .home-routes-grid {
-    grid-template-columns: 1fr;
-  }
-
-  .home-auth-prompt {
-    flex-direction: column;
-    align-items: flex-start;
-  }
-
-  .home-auth-prompt__btn {
-    width: 100%;
-    text-align: center;
+  .home-plan-route-btn span {
+    display: inline;
   }
 }
