@@ -26,6 +26,20 @@ const MONITORED_ROUTES = [
 
 const MAX_ITEMS_PER_LAYER = 300;
 
+const INITIAL_LAYER_DATA = {
+  construction: { items: [], total: 0, loading: false, error: null, fetched: false },
+  potholes:     { items: [], total: 0, loading: false, error: null, fetched: false },
+  complaints:   { items: [], total: 0, loading: false, error: null, fetched: false },
+  events:       { items: [], total: 0, loading: false, error: null, fetched: false },
+};
+
+const INITIAL_ROUTES_DATA = {
+  items: [],
+  loading: false,
+  error: null,
+  fetched: false,
+};
+
 function HomePage() {
   const { currentUser, updateUser } = useContext(AuthContext);
   const navigate = useNavigate();
@@ -44,20 +58,10 @@ function HomePage() {
     events: false,
   });
 
-  const [layerData, setLayerData] = useState({
-    construction: { items: [], total: 0, loading: false, error: null, fetched: false },
-    potholes:     { items: [], total: 0, loading: false, error: null, fetched: false },
-    complaints:   { items: [], total: 0, loading: false, error: null, fetched: false },
-    events:       { items: [], total: 0, loading: false, error: null, fetched: false },
-  });
+  const [layerData, setLayerData] = useState(INITIAL_LAYER_DATA);
 
   // Corridors condition state
-  const [routesData, setRoutesData] = useState({
-    items: [],
-    loading: false,
-    error: null,
-    fetched: false,
-  });
+  const [routesData, setRoutesData] = useState(INITIAL_ROUTES_DATA);
 
   const handleLogout = async () => {
     try {
@@ -210,16 +214,21 @@ function HomePage() {
     }
   };
 
-  // Initial load when logged in
+  // Lifecycle: handle login and logout
   useEffect(() => {
-    if (currentUser) {
-      if (activeLayers.construction && !layerData.construction.fetched) {
-        fetchLayer('construction');
-      }
-      if (!routesData.fetched && !routesData.loading) {
-        fetchRouteConditions();
-      }
+    if (!currentUser) {
+      setLayerData(INITIAL_LAYER_DATA);
+      setRoutesData(INITIAL_ROUTES_DATA);
+      return;
     }
+
+    if (activeLayers.construction && !layerData.construction.fetched) {
+      fetchLayer('construction');
+    }
+    if (!routesData.fetched && !routesData.loading) {
+      fetchRouteConditions();
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [currentUser]);
 
   const toggleLayer = (layerId) => {
