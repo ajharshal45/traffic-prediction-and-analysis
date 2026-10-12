@@ -21,6 +21,16 @@ const TrafficPrediction = () => {
     const [errorMessage, setErrorMessage] = useState(null);
     const errorRef = useRef(null);
 
+    // Scroll error into view on setting non-empty message
+    const setErrorWithScroll = useCallback((msg) => {
+        setErrorMessage(msg);
+        if (msg) {
+            setTimeout(() => {
+                errorRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            }, 0);
+        }
+    }, []);
+
     const sourceInputRef = useRef(null);
     const destinationInputRef = useRef(null);
     const sourceAutocomplete = useRef(null);
@@ -55,6 +65,7 @@ const TrafficPrediction = () => {
     // Suggestions state
     const [suggestions, setSuggestions] = useState([]);
     const [loadingSuggestions, setLoadingSuggestions] = useState(false);
+    const [suggestionsError, setSuggestionsError] = useState(false);
     const [expandedSlot, setExpandedSlot] = useState(null);
 
     // Trigger Google Maps resize
@@ -182,7 +193,7 @@ const TrafficPrediction = () => {
             }
         } catch (error) {
             console.error("Error calculating route:", error);
-            setErrorMessage(error.message);
+            setErrorWithScroll(error.message);
         }
     };
 
@@ -199,11 +210,11 @@ const TrafficPrediction = () => {
         setErrorMessage(null);
 
         if (!sourceCoords || !destinationCoords || !timeSlot || !date) {
-            setErrorMessage("Please select source, destination, time, and date.");
+            setErrorWithScroll("Please select source, destination, time, and date.");
             return;
         }
         if (!sourceAddress || !destinationAddress) {
-            setErrorMessage("Please select valid addresses.");
+            setErrorWithScroll("Please select valid addresses.");
             return;
         }
 
@@ -211,13 +222,14 @@ const TrafficPrediction = () => {
         const selectedDateTime = new Date(date);
         selectedDateTime.setHours(slotStart, 0, 0, 0);
         if (selectedDateTime < new Date()) {
-            setErrorMessage("Cannot predict traffic for past dates/times. Please select a future date and time.");
+            setErrorWithScroll("Cannot predict traffic for past dates/times. Please select a future date and time.");
             return;
         }
 
         setLoading(true);
         setHasResult(false);
         setSuggestions([]);
+        setSuggestionsError(false);
         setExpandedSlot(null);
 
         try {
@@ -284,6 +296,7 @@ const TrafficPrediction = () => {
 
             // Fetch suggestions
             setLoadingSuggestions(true);
+            setSuggestionsError(false);
             try {
                 const sugRes = await apiRequest.post('/path-info/suggestions', {
                     timeSlot, date, pathId, routePoints: points,
@@ -292,12 +305,13 @@ const TrafficPrediction = () => {
                 setSuggestions(sugRes.data.suggestions || []);
             } catch (sugErr) {
                 console.error("Time suggestions error:", sugErr);
+                setSuggestionsError(true);
             } finally {
                 setLoadingSuggestions(false);
             }
         } catch (error) {
             console.error("Error fetching prediction:", error);
-            setErrorMessage(`An error occurred: ${error.message}`);
+            setErrorWithScroll(`An error occurred: ${error.message}`);
         } finally {
             setLoading(false);
         }
@@ -383,6 +397,7 @@ const TrafficPrediction = () => {
                             score={score}
                             suggestions={suggestions}
                             loadingSuggestions={loadingSuggestions}
+                            suggestionsError={suggestionsError}
                             expandedSlot={expandedSlot}
                             setExpandedSlot={setExpandedSlot}
                         />

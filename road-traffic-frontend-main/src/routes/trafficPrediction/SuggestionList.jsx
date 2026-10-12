@@ -7,6 +7,7 @@ const SuggestionList = ({
     score,
     suggestions,
     loadingSuggestions,
+    suggestionsError,
     expandedSlot,
     setExpandedSlot
 }) => {
@@ -22,8 +23,12 @@ const SuggestionList = ({
 
             {loadingSuggestions && <p className="tp-analyzing">Analyzing nearby time slots…</p>}
 
-            {!loadingSuggestions && suggestions.length === 0 && (
-                <p className="tp-no-suggestions">Your selected time slot already has the best score among nearby slots.</p>
+            {!loadingSuggestions && suggestionsError && (
+                <p className="tp-no-suggestions">Couldn&apos;t load alternative times.</p>
+            )}
+
+            {!loadingSuggestions && !suggestionsError && suggestions.length === 0 && (
+                <p className="tp-no-suggestions">No alternative times available (your selected time slot already has the best score among nearby slots).</p>
             )}
 
             {!loadingSuggestions && suggestions.length > 0 && (
@@ -113,6 +118,7 @@ SuggestionList.propTypes = {
         breakdown: PropTypes.object,
     })).isRequired,
     loadingSuggestions: PropTypes.bool.isRequired,
+    suggestionsError: PropTypes.bool,
     expandedSlot: PropTypes.string,
     setExpandedSlot: PropTypes.func.isRequired,
 };
