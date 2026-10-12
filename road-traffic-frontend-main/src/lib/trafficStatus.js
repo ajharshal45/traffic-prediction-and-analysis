@@ -83,14 +83,27 @@ const BANDS = [
   },
 ];
 
+const UNKNOWN_STATUS = {
+  key:       'unknown',
+  label:     'Unknown',
+  score:     null,
+  colorVar:  '--traffic-unknown',
+  bgVar:     '--traffic-unknown-bg',
+  borderVar: '--traffic-unknown-border',
+  colorHex:  '#64748b',
+  bgHex:     '#f8fafc',
+  borderHex: '#cbd5e1',
+  ariaText:  'Traffic status unknown',
+};
+
 /**
  * Returns the traffic status object for a given numeric score.
  *
- * @param {number} rawScore — raw traffic score (0–100+, clamped internally)
+ * @param {number|null|undefined} rawScore — raw traffic score (0–100+, clamped internally)
  * @returns {{
- *   key: string,        — 'very-low' | 'low' | 'medium' | 'high' | 'very-high'
- *   label: string,      — 'Very Low' | 'Low' | 'Medium' | 'High' | 'Very High'
- *   score: number,      — clamped score (0–100)
+ *   key: string,        — 'very-low' | 'low' | 'medium' | 'high' | 'very-high' | 'unknown'
+ *   label: string,      — 'Very Low' | 'Low' | 'Medium' | 'High' | 'Very High' | 'Unknown'
+ *   score: number|null, — clamped rounded score (0–100) or null if unknown
  *   colorVar: string,   — CSS variable name, e.g. '--traffic-very-low'
  *   bgVar: string,      — background CSS variable name
  *   borderVar: string,  — border CSS variable name
@@ -101,8 +114,19 @@ const BANDS = [
  * }}
  */
 export function getTrafficStatus(rawScore) {
-  const score = Math.max(0, Math.min(100, Math.round(rawScore ?? 0)));
-  const band = BANDS.find((b) => score <= b.maxScore) ?? BANDS[BANDS.length - 1];
+  if (rawScore == null || rawScore === '') {
+    return UNKNOWN_STATUS;
+  }
+  const num = typeof rawScore === 'number' ? rawScore : Number(rawScore);
+  if (!Number.isFinite(num)) {
+    return UNKNOWN_STATUS;
+  }
+
+  // Compare RAW score against canonical bands (no Math.round before comparison)
+  const band = BANDS.find((b) => num <= b.maxScore) ?? BANDS[BANDS.length - 1];
+
+  // Round only the displayed score value (clamped between 0 and 100)
+  const score = Math.max(0, Math.min(100, Math.round(num)));
 
   return {
     key:       band.key,

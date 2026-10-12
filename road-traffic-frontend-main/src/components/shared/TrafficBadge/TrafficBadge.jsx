@@ -31,7 +31,7 @@ function TrafficBadge({ score, showScore = false, className = '', ...rest }) {
       {...rest}
     >
       {status.label}
-      {showScore && (
+      {showScore && status.score !== null && (
         <span className="traffic-badge__score">({status.score})</span>
       )}
     </span>

@@ -13,6 +13,7 @@ const TRAFFIC_CLASS = {
   'medium':    'score-medium',
   'high':      'score-high',
   'very-high': 'score-very-high',
+  'unknown':   'no-data',
 };
 
 const CustomCalendar = ({ data }) => {

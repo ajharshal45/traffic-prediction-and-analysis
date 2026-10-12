@@ -89,6 +89,10 @@
   --traffic-very-high-bg:   #fff1f2;   /* Rose 50                   */
   --traffic-very-high-border:#fda4af; /* Rose 200                  */
 
+  --traffic-unknown:        #64748b;   /* Slate 500  — score unknown/N/A */
+  --traffic-unknown-bg:     #f8fafc;   /* Slate 50                   */
+  --traffic-unknown-border: #cbd5e1;   /* Slate 300                  */
+
   /* ─── Typography ──────────────────────────────────────────── */
   --font-family:          'Inter', system-ui, -apple-system, BlinkMacSystemFont,
                            'Segoe UI', sans-serif;
