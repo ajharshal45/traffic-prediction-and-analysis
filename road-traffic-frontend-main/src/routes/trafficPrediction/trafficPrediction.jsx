@@ -1,14 +1,15 @@
-import React, { useState, useRef, useEffect, useCallback } from "react";
-import Select from "react-select";
+import { useState, useRef, useEffect, useCallback } from "react";
 import "./trafficPrediction.css";
 import apiRequest from "../../lib/apiRequest";
 import loadGoogleMaps from "../../lib/loadGoogleMaps";
-import { getTrafficStatus } from "../../lib/trafficStatus";
 import Alert from "../../components/shared/Alert/Alert";
-import TrafficBadge from "../../components/shared/TrafficBadge/TrafficBadge";
-import ScoreGauge from "../../components/scoreGauge/scoreGauge";
 import EmptyState from "../../components/shared/EmptyState/EmptyState";
 import Skeleton from "../../components/shared/Skeleton/Skeleton";
+import RouteSelector from "./RouteSelector";
+import PredictionMap from "./PredictionMap";
+import PredictionResult from "./PredictionResult";
+import FactorBreakdown from "./FactorBreakdown";
+import SuggestionList from "./SuggestionList";
 
 const TrafficPrediction = () => {
     const [timeSlot, setTimeSlot] = useState(null);
@@ -55,15 +56,6 @@ const TrafficPrediction = () => {
     const [suggestions, setSuggestions] = useState([]);
     const [loadingSuggestions, setLoadingSuggestions] = useState(false);
     const [expandedSlot, setExpandedSlot] = useState(null);
-
-    // Helper: format seconds to readable
-    const formatTime = (seconds) => {
-        if (!seconds || seconds === 0) return "—";
-        const hours = Math.floor(seconds / 3600);
-        const minutes = Math.floor((seconds % 3600) / 60);
-        if (hours > 0) return `${hours} hr ${minutes} min`;
-        return `${minutes} min`;
-    };
 
     // Trigger Google Maps resize
     const triggerMapResize = useCallback(() => {
@@ -311,23 +303,6 @@ const TrafficPrediction = () => {
         }
     };
 
-    // Factor chips sorted by count (zero-count collapsed)
-    const factorItems = [
-        { key: 'constructions', count: constructions, icon: '🏗️', label: 'Construction', severity: 'negative' },
-        { key: 'diversions', count: diversions, icon: '🚧', label: 'Diversion', severity: 'negative' },
-        { key: 'events', count: events, icon: '🎪', label: 'Event', severity: 'negative' },
-        { key: 'hotspots', count: hotspots, icon: '🔥', label: 'Congestion hotspot', severity: 'warn' },
-        { key: 'metroStations', count: metroStations, icon: '🚇', label: 'Metro station', severity: 'warn' },
-        { key: 'potholes', count: potholes, icon: '🕳️', label: 'Pothole', severity: 'warn' },
-        { key: 'complaints', count: complaints, icon: '📋', label: 'Complaint', severity: 'warn' },
-    ];
-    const activeFactors = factorItems.filter(f => f.count > 0).sort((a, b) => b.count - a.count);
-    const zeroFactors = factorItems.filter(f => f.count === 0);
-
-    const status = getTrafficStatus(score);
-    const isUnknown = status.key === 'unknown';
-    const delaySeconds = estimatedTime - baseDuration;
-
     return (
         <div className="tp-page">
             <div className="tp-shell">
@@ -341,61 +316,22 @@ const TrafficPrediction = () => {
                         </div>
                     )}
 
-                    {/* Route inputs */}
-                    <section className="tp-section tp-inputs-section">
-                        <div className="tp-field">
-                            <label className="tp-label">From</label>
-                            <input
-                                ref={sourceInputRef}
-                                className="tp-input"
-                                type="text"
-                                value={sourceAddress}
-                                onChange={(e) => setSourceAddress(e.target.value)}
-                                placeholder="Enter source address"
-                            />
-                        </div>
-                        <div className="tp-field">
-                            <label className="tp-label">To</label>
-                            <input
-                                ref={destinationInputRef}
-                                className="tp-input"
-                                type="text"
-                                value={destinationAddress}
-                                onChange={(e) => setDestinationAddress(e.target.value)}
-                                placeholder="Enter destination address"
-                            />
-                        </div>
-                        <button className="tp-btn-route" onClick={handleGetRoute}>
-                            Get Route
-                        </button>
-                    </section>
-
-                    {/* When panel */}
-                    <section className="tp-section tp-when-section">
-                        <div className="tp-field">
-                            <label className="tp-label">Time Slot</label>
-                            <Select
-                                options={timeSlots}
-                                onChange={(selected) => setTimeSlot(selected.value)}
-                                className="tp-select"
-                                classNamePrefix="tp-react-select"
-                                placeholder="Select time…"
-                            />
-                        </div>
-                        <div className="tp-field">
-                            <label className="tp-label">Date</label>
-                            <input
-                                type="date"
-                                value={date}
-                                onChange={(e) => setDate(e.target.value)}
-                                className="tp-input"
-                            />
-                        </div>
-                    </section>
-
-                    <button onClick={handlePrediction} className="tp-btn-predict" disabled={loading}>
-                        {loading ? 'Analyzing…' : 'Predict Traffic'}
-                    </button>
+                    {/* RouteSelector */}
+                    <RouteSelector
+                        sourceInputRef={sourceInputRef}
+                        destinationInputRef={destinationInputRef}
+                        sourceAddress={sourceAddress}
+                        setSourceAddress={setSourceAddress}
+                        destinationAddress={destinationAddress}
+                        setDestinationAddress={setDestinationAddress}
+                        handleGetRoute={handleGetRoute}
+                        timeSlots={timeSlots}
+                        setTimeSlot={setTimeSlot}
+                        date={date}
+                        setDate={setDate}
+                        handlePrediction={handlePrediction}
+                        loading={loading}
+                    />
 
                     {/* ── Result summary ── */}
                     {loading && (
@@ -418,222 +354,44 @@ const TrafficPrediction = () => {
 
                     {!loading && hasResult && (
                         <>
-                            {/* Context header */}
-                            {resultContext && (
-                                <p className="tp-context-line">
-                                    <span className="tp-context-route">
-                                        {resultContext.from.split(',')[0]} → {resultContext.to.split(',')[0]}
-                                    </span>
-                                    <span className="tp-context-sep">•</span>
-                                    <span className="tp-context-when">{resultContext.date} · {resultContext.timeSlot}</span>
-                                </p>
-                            )}
+                            <PredictionResult
+                                resultContext={resultContext}
+                                score={score}
+                                estimatedTime={estimatedTime}
+                                baseDuration={baseDuration}
+                                scoreInputs={scoreInputs}
+                            />
 
-                            {/* Score + badge */}
-                            <section className="tp-section tp-result-section">
-                                <div className="tp-score-header">
-                                    <TrafficBadge score={score} />
-                                </div>
-
-                                <ScoreGauge
-                                    score={score}
-                                    estimatedTime={formatTime(estimatedTime)}
-                                    baseDuration={formatTime(baseDuration)}
-                                />
-
-                                {/* Travel time row */}
-                                <div className="tp-time-row">
-                                    <div className="tp-time-cell">
-                                        <span className="tp-time-label">Est. travel time</span>
-                                        <span className="tp-time-value">{formatTime(estimatedTime)}</span>
-                                        <span className="tp-time-note">(estimate)</span>
-                                    </div>
-                                    <div className="tp-time-cell">
-                                        <span className="tp-time-label">Base time</span>
-                                        <span className="tp-time-value">{formatTime(baseDuration)}</span>
-                                        <span className="tp-time-note">no traffic</span>
-                                    </div>
-                                    {delaySeconds > 0 && (
-                                        <div className="tp-time-cell tp-time-delay">
-                                            <span className="tp-time-label">Delay</span>
-                                            <span className="tp-time-value">+{formatTime(delaySeconds)}</span>
-                                        </div>
-                                    )}
-                                </div>
-
-                                {/* Score inputs */}
-                                {scoreInputs && (
-                                    <div className="tp-score-inputs">
-                                        <h4 className="tp-score-inputs-title">Score inputs (algorithm inputs, not shares)</h4>
-                                        <table className="tp-score-table">
-                                            <tbody>
-                                                {[
-                                                    { label: 'Live traffic', value: scoreInputs.googleScore },
-                                                    { label: 'Road obstacles', value: scoreInputs.yourObstacleScore },
-                                                    { label: 'Historical', value: scoreInputs.yourHistoryScore },
-                                                    { label: 'Weather', value: scoreInputs.weatherScore },
-                                                    { label: 'Transit', value: scoreInputs.transitScore },
-                                                ].map(({ label, value }) => (
-                                                    <tr key={label}>
-                                                        <td className="tp-score-table-label">{label}</td>
-                                                        <td className="tp-score-table-value">
-                                                            {value != null && Number.isFinite(value)
-                                                                ? Number(value).toFixed(1)
-                                                                : 'N/A'}
-                                                        </td>
-                                                    </tr>
-                                                ))}
-                                            </tbody>
-                                        </table>
-                                    </div>
-                                )}
-                            </section>
-
-                            {/* ── Factor chips ── */}
-                            <section className="tp-section tp-factors-section">
-                                <h3 className="tp-section-title">Why is traffic {isUnknown ? 'like this?' : `${status.label.toLowerCase()}?`}</h3>
-
-                                {weather && (
-                                    <div className={`tp-chip tp-chip--${weather.condition === 'Clear' ? 'positive' : 'warn'}`}>
-                                        <span>🌤️</span>
-                                        {weather.condition === 'Clear'
-                                            ? `Clear weather (${weather.temp}°C) — good conditions`
-                                            : `${weather.description} (${weather.temp}°C) — may affect driving`}
-                                    </div>
-                                )}
-
-                                {festival && (
-                                    <div className="tp-chip tp-chip--negative">
-                                        <span>🎉</span>
-                                        {festival.festivalName} — holiday traffic expected
-                                    </div>
-                                )}
-
-                                <div className="tp-chips-row">
-                                    {activeFactors.map(f => (
-                                        <div key={f.key} className={`tp-chip tp-chip--${f.severity}`}>
-                                            <span>{f.icon}</span>
-                                            {f.count} {f.label}{f.count > 1 ? 's' : ''}
-                                        </div>
-                                    ))}
-                                </div>
-
-                                {zeroFactors.length > 0 && (
-                                    <p className="tp-no-issues">
-                                        No issues on: {zeroFactors.map(f => f.label.toLowerCase()).join(', ')}
-                                    </p>
-                                )}
-
-                                {activeFactors.length === 0 && !festival && !weather && (
-                                    <div className="tp-chip tp-chip--positive">
-                                        <span>✅</span>
-                                        No obstructions detected on this route
-                                    </div>
-                                )}
-                            </section>
+                            <FactorBreakdown
+                                score={score}
+                                constructions={constructions}
+                                diversions={diversions}
+                                events={events}
+                                hotspots={hotspots}
+                                metroStations={metroStations}
+                                potholes={potholes}
+                                complaints={complaints}
+                                weather={weather}
+                                festival={festival}
+                            />
                         </>
                     )}
 
                     {/* ── Suggestions ── */}
                     {(hasResult || loadingSuggestions) && (
-                        <section className="tp-section tp-suggestions-section">
-                            <h3 className="tp-suggestions-title">Better Time Slots</h3>
-                            <p className="tp-suggestions-subtitle">
-                                Nearby slots with lower traffic than your selection&nbsp;
-                                ({score == null || !Number.isFinite(score)
-                                    ? 'N/A'
-                                    : `${Number(score).toFixed(1)}%`})
-                            </p>
-
-                            {loadingSuggestions && <p className="tp-analyzing">Analyzing nearby time slots…</p>}
-
-                            {!loadingSuggestions && suggestions.length === 0 && (
-                                <p className="tp-no-suggestions">Your selected time slot already has the best score among nearby slots.</p>
-                            )}
-
-                            {!loadingSuggestions && suggestions.length > 0 && (
-                                <div className="tp-suggestions-grid">
-                                    {suggestions.map((s) => {
-                                        const sStatus = getTrafficStatus(s.score);
-                                        return (
-                                            <div key={s.timeSlot}>
-                                                <div
-                                                    className={`tp-suggestion-card tp-suggestion-card--${sStatus.key}${expandedSlot === s.timeSlot ? ' tp-suggestion-card--expanded' : ''}`}
-                                                    onClick={() => setExpandedSlot(expandedSlot === s.timeSlot ? null : s.timeSlot)}
-                                                >
-                                                    {s.isBest && <span className="tp-badge tp-badge--best">Best</span>}
-                                                    <div className="tp-suggestion-time">{s.timeSlot}</div>
-                                                    <div className="tp-suggestion-score">
-                                                        {s.score != null ? `${Number(s.score).toFixed(1)}%` : 'N/A'}
-                                                    </div>
-                                                    <div className="tp-suggestion-label"><TrafficBadge score={s.score} /></div>
-                                                    <div className="tp-suggestion-hint">Click for details</div>
-                                                </div>
-
-                                                {expandedSlot === s.timeSlot && s.breakdown && (() => {
-                                                    const b = s.breakdown;
-                                                    const scoreDiff = score != null && s.score != null
-                                                        ? (score - s.score).toFixed(1) : 'N/A';
-                                                    return (
-                                                        <div className="tp-breakdown">
-                                                            <h4 className="tp-breakdown-title">
-                                                                {s.timeSlot} breakdown (−{scoreDiff}% vs your slot)
-                                                            </h4>
-                                                            {b.durationTraffic > 0 && (
-                                                                <p className="tp-breakdown-time">
-                                                                    Travel time: {formatTime(b.durationTraffic)}
-                                                                    {b.durationNormal > 0 && ` (base: ${formatTime(b.durationNormal)})`}
-                                                                </p>
-                                                            )}
-                                                            <div className="tp-chips-row">
-                                                                {[
-                                                                    { count: b.constructionCount, icon: '🏗️', label: 'Construction', sev: 'negative' },
-                                                                    { count: b.diversionCount, icon: '🚧', label: 'Diversion', sev: 'negative' },
-                                                                    { count: b.eventCount, icon: '🎪', label: 'Event', sev: 'negative' },
-                                                                    { count: b.hotspotCount, icon: '🔥', label: 'Hotspot', sev: 'warn' },
-                                                                    { count: b.metroStationCount, icon: '🚇', label: 'Metro station', sev: 'warn' },
-                                                                    { count: b.potholeCount, icon: '🕳️', label: 'Pothole', sev: 'warn' },
-                                                                    { count: b.complaintCount, icon: '📋', label: 'Complaint', sev: 'warn' },
-                                                                ]
-                                                                    .filter(f => f.count > 0)
-                                                                    .sort((a, c) => c.count - a.count)
-                                                                    .map(f => (
-                                                                        <div key={f.label} className={`tp-chip tp-chip--${f.sev}`}>
-                                                                            <span>{f.icon}</span>
-                                                                            {f.count} {f.label}{f.count > 1 ? 's' : ''}
-                                                                        </div>
-                                                                    ))
-                                                                }
-                                                            </div>
-                                                            {b.weatherCondition && (
-                                                                <div className={`tp-chip tp-chip--${b.weatherCondition === 'Clear' ? 'positive' : 'warn'}`}>
-                                                                    <span>🌤️</span>
-                                                                    {b.weatherDescription || b.weatherCondition}
-                                                                    {b.weatherTemp != null ? ` (${b.weatherTemp}°C)` : ''}
-                                                                </div>
-                                                            )}
-                                                            {b.festival && b.festival !== 'None' && (
-                                                                <div className="tp-chip tp-chip--negative">
-                                                                    <span>🎉</span>{b.festival}
-                                                                </div>
-                                                            )}
-                                                        </div>
-                                                    );
-                                                })()}
-                                            </div>
-                                        );
-                                    })}
-                                </div>
-                            )}
-                        </section>
+                        <SuggestionList
+                            score={score}
+                            suggestions={suggestions}
+                            loadingSuggestions={loadingSuggestions}
+                            expandedSlot={expandedSlot}
+                            setExpandedSlot={setExpandedSlot}
+                        />
                     )}
                 </div>
 
                 {/* ── Right column: sticky map ── */}
                 <div className="tp-right">
-                    <div className="tp-map-wrapper">
-                        <div ref={mapContainerRef} id="googleMap" className="tp-map" />
-                    </div>
+                    <PredictionMap mapContainerRef={mapContainerRef} />
                 </div>
             </div>
         </div>
