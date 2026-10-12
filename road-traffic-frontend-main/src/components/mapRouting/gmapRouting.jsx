@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import apiRequest from "../../lib/apiRequest";
 import fetchFestivals from '../../lib/fetchFestivals';
+import loadGoogleMaps from '../../lib/loadGoogleMaps';
 import { jsPDF } from 'jspdf';
 import ScoreGauge from '../scoreGauge/scoreGauge';
 import './gmapRouting.css';
@@ -73,47 +74,7 @@ const MapRouting = () => {
 
 
   // Initialize Google Maps
-  const loadGoogleMapsScript = () => {
-    return new Promise((resolve, reject) => {
-      // Check if Google Maps is already loaded
-      if (window.google && window.google.maps) {
-        resolve();
-        return;
-      }
-
-      // Prevent multiple script loading attempts
-      if (document.querySelector('script[src*="maps.googleapis.com"]')) {
-        const checkGoogle = setInterval(() => {
-          if (window.google && window.google.maps) {
-            clearInterval(checkGoogle);
-            resolve();
-          }
-        }, 200);
-        return;
-      }
-
-      const script = document.createElement('script');
-      script.src = `https://maps.googleapis.com/maps/api/js?key=${apiKey}&libraries=places,geometry,visualization&loading=async`;
-      script.async = true;
-      script.defer = true;
-
-      script.onload = () => {
-        const checkGoogle = setInterval(() => {
-          if (window.google && window.google.maps) {
-            clearInterval(checkGoogle);
-            resolve();
-          }
-        }, 200);
-      };
-
-      script.onerror = (error) => {
-        console.error('Failed to load Google Maps script', error);
-        reject(error);
-      };
-
-      document.head.appendChild(script);
-    });
-  };
+  const loadGoogleMapsScript = () => loadGoogleMaps(apiKey);
 
   const initializeMap = async () => {
     // Prevent multiple initializations

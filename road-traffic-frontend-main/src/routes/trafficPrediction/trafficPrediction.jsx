@@ -2,6 +2,7 @@ import React, { useState, useRef, useEffect } from "react";
 import Select from "react-select";
 import "./trafficPrediction.css";
 import apiRequest from "../../lib/apiRequest";
+import loadGoogleMaps from "../../lib/loadGoogleMaps";
 
 const TrafficPrediction = () => {
     const [timeSlot, setTimeSlot] = useState(null);
@@ -43,57 +44,7 @@ const TrafficPrediction = () => {
     const destinationMarkerRef = useRef(null);
 
     // Initialize Google Maps
-    const loadGoogleMapsScript = () => {
-        return new Promise((resolve, reject) => {
-            // Check if Google Maps is already loaded
-            if (window.google && window.google.maps && window.google.maps.Map) {
-                resolve();
-                return;
-            }
-
-            // Prevent multiple script loading attempts
-            if (document.querySelector('script[src*="maps.googleapis.com"]')) {
-                let attempts = 0;
-                const checkGoogle = setInterval(() => {
-                    attempts++;
-                    if (window.google && window.google.maps && window.google.maps.Map) {
-                        clearInterval(checkGoogle);
-                        resolve();
-                    } else if (attempts > 50) {
-                        clearInterval(checkGoogle);
-                        reject(new Error('Timeout waiting for Google Maps API'));
-                    }
-                }, 200);
-                return;
-            }
-
-            const script = document.createElement('script');
-            script.src = `https://maps.googleapis.com/maps/api/js?key=${apiKey}&libraries=places,geometry&loading=async`;
-            script.async = true;
-            script.defer = true;
-
-            script.onload = () => {
-                let attempts = 0;
-                const checkGoogle = setInterval(() => {
-                    attempts++;
-                    if (window.google && window.google.maps && window.google.maps.Map) {
-                        clearInterval(checkGoogle);
-                        resolve();
-                    } else if (attempts > 50) {
-                        clearInterval(checkGoogle);
-                        reject(new Error('Timeout waiting for Google Maps API after load'));
-                    }
-                }, 200);
-            };
-
-            script.onerror = (error) => {
-                console.error('Failed to load Google Maps script', error);
-                reject(error);
-            };
-
-            document.head.appendChild(script);
-        });
-    };
+    const loadGoogleMapsScript = () => loadGoogleMaps(apiKey);
 
     const initializeMap = async () => {
         // Prevent multiple initializations
