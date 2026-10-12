@@ -3,6 +3,8 @@ import Select from "react-select";
 import "./trafficPrediction.css";
 import apiRequest from "../../lib/apiRequest";
 import loadGoogleMaps from "../../lib/loadGoogleMaps";
+import { getTrafficStatus } from "../../lib/trafficStatus";
+import Alert from "../../components/shared/Alert/Alert";
 
 const TrafficPrediction = () => {
     const [timeSlot, setTimeSlot] = useState(null);
@@ -12,6 +14,7 @@ const TrafficPrediction = () => {
     const [sourceCoords, setSourceCoords] = useState(null);
     const [destinationCoords, setDestinationCoords] = useState(null);
     const [routePoints, setRoutePoints] = useState([]);
+    const [errorMessage, setErrorMessage] = useState(null);
     const sourceInputRef = useRef(null);
     const destinationInputRef = useRef(null);
     const sourceAutocomplete = useRef(null);
@@ -231,7 +234,7 @@ const TrafficPrediction = () => {
             }
         } catch (error) {
             console.error("Error calculating route:", error);
-            alert(error.message);
+            setErrorMessage(error.message);
         }
     };
 
@@ -270,14 +273,16 @@ const TrafficPrediction = () => {
 
     // --- MAIN PREDICTION FUNCTION (UPDATED SCORING LOGIC) ---
     const handlePrediction = async () => {
+        setErrorMessage(null);
+
         // 1. Check for all inputs
         if (!sourceCoords || !destinationCoords || !timeSlot || !date) {
-            alert("Please select source, destination, time, and date.");
+            setErrorMessage("Please select source, destination, time, and date.");
             return;
         }
 
         if (!sourceAddress || !destinationAddress) {
-            alert("Please select valid addresses.");
+            setErrorMessage("Please select valid addresses.");
             return;
         }
 
@@ -286,7 +291,7 @@ const TrafficPrediction = () => {
         const selectedDateTime = new Date(date);
         selectedDateTime.setHours(slotStart, 0, 0, 0);
         if (selectedDateTime < new Date()) {
-            alert("Cannot predict traffic for past dates/times. Please select a future date and time.");
+            setErrorMessage("Cannot predict traffic for past dates/times. Please select a future date and time.");
             return;
         }
 
@@ -360,15 +365,6 @@ const TrafficPrediction = () => {
             const estimatedTimeInSeconds = actualBase + (actualBase * finalScore / 100);
             setEstimatedTime(estimatedTimeInSeconds);
 
-            console.log("------------------------------------------------");
-            console.log(`\ud83c\udfc1 Backend Final Score: ${finalScore.toFixed(2)}%`);
-            console.log(`\ud83d\ude97 Google Score (REST): ${response.data.googleScore.toFixed(2)}%`);
-            console.log(`\ud83d\udcca Backend Obstacle:    ${response.data.yourObstacleScore.toFixed(2)}`);
-            console.log(`\ud83d\udcdc Backend History:     ${response.data.yourHistoryScore.toFixed(2)}`);
-            console.log(`\u23f1\ufe0f  Base Duration:      ${(actualBase / 60).toFixed(1)} min`);
-            console.log(`\u23f3 Estimated Time:     ${(estimatedTimeInSeconds / 60).toFixed(1)} min`);
-            console.log("------------------------------------------------");
-
             // --- PART E: FETCH SMART TIME SUGGESTIONS ---
             setSuggestions([]);
             setExpandedSlot(null);
@@ -392,13 +388,19 @@ const TrafficPrediction = () => {
 
         } catch (error) {
             console.error("Error fetching prediction:", error);
-            alert(`An error occurred: ${error.message}`);
+            setErrorMessage(`An error occurred: ${error.message}`);
         }
     };
 
     return (
         <div className="traffic-prediction-container">
             <h1 className="header">Traffic Prediction</h1>
+
+            {errorMessage && (
+                <div style={{ marginBottom: '16px' }}>
+                    <Alert variant="error">{errorMessage}</Alert>
+                </div>
+            )}
 
             <div className="address-inputs">
                 <div>
@@ -461,55 +463,47 @@ const TrafficPrediction = () => {
                 Predict
             </button>
 
-            {message && (
-                <div className="message-predict-box">
-                    <div className="message-predict">
-                        <p style={{
-                            color: score <= 15
-                                ? 'green'
-                                : score <= 29
-                                    ? 'lightgreen'
-                                    : score <= 59
-                                        ? 'orange'
-                                        : score <= 79
-                                            ? 'red'
-                                            : 'darkred',
-                            fontSize: '20px',
-                            fontWeight: 'bold',
-                            textAlign: 'center',
-                            display: 'flex',
-                            flexDirection: 'column',
-                            alignItems: 'center',
-                            gap: '10px',
-                            margin: '20px 0',
-                        }}>
-                            {console.log(score)}
-                            {/* Traffic Message */}
-                            <span>
-                                {score <= 15 && "Traffic on the selected route seems will be VERY LOW "}
-                                {score >= 16 && score <= 29 && "Traffic on the selected route will be LOW "}
-                                {score >= 30 && score <= 59 && "Traffic on the selected route will be MEDIUM "}
-                                {score >= 60 && score <= 79 && "Traffic on the selected route seems will be HIGH "}
-                                {score >= 80 && "Traffic on the selected route seems will be VERY HIGH "}
-                            </span>
-
-                            <span style={{
-                                fontSize: '16px',
-                                color: '#555',
-                                animation: 'fadeIn 1s',
+            {message && (() => {
+                const status = getTrafficStatus(score);
+                const isUnknown = status.key === 'unknown';
+                return (
+                    <div className="message-predict-box">
+                        <div className="message-predict">
+                            <p style={{
+                                color: `var(${status.colorVar})`,
+                                fontSize: '20px',
+                                fontWeight: 'bold',
+                                textAlign: 'center',
+                                display: 'flex',
+                                flexDirection: 'column',
+                                alignItems: 'center',
+                                gap: '10px',
+                                margin: '20px 0',
                             }}>
-                                Estimated Travel Time: {formatTime(estimatedTime)}
-                            </span>
+                                {/* Traffic Message */}
+                                <span>
+                                    {isUnknown
+                                        ? "Traffic condition on the selected route is UNKNOWN"
+                                        : `Traffic on the selected route will be ${status.label.toUpperCase()}`}
+                                </span>
 
-                            <span style={{
-                                fontSize: '14px',
-                                color: '#777',
-                            }}>
-                                (Base time: {formatTime(baseDuration)} | Traffic Score: {score.toFixed(2)}%)
-                            </span>
-                        </p>
+                                <span style={{
+                                    fontSize: '16px',
+                                    color: '#555',
+                                    animation: 'fadeIn 1s',
+                                }}>
+                                    Estimated Travel Time: {formatTime(estimatedTime)}
+                                </span>
 
-                        <h3>Factors affecting traffic:</h3>
+                                <span style={{
+                                    fontSize: '14px',
+                                    color: '#777',
+                                }}>
+                                    (Base time: {formatTime(baseDuration)} | Traffic Score: {isUnknown ? 'N/A' : `${Number(score).toFixed(2)}%`})
+                                </span>
+                            </p>
+
+                            <h3>Factors affecting traffic:</h3>
                         <div className="factors-list">
                             {constructions > 0 && (
                                 <div className="factor-item factor-negative">
@@ -569,13 +563,13 @@ const TrafficPrediction = () => {
                         </div>
                     </div>
                 </div>
-            )}
+            ); })()}
 
             {/* Smart Time Suggestions */}
             {message && (
                 <div className="suggestions-section">
                     <h3 className="suggestions-title">Better Time Slots</h3>
-                    <p className="suggestions-subtitle">Nearby time slots with lower traffic than your selection ({score.toFixed(1)}%)</p>
+                    <p className="suggestions-subtitle">Nearby time slots with lower traffic than your selection ({Number(score || 0).toFixed(1)}%)</p>
 
                     {loadingSuggestions && <p className="loading">Analyzing nearby time slots...</p>}
 
@@ -585,22 +579,20 @@ const TrafficPrediction = () => {
 
                     {!loadingSuggestions && suggestions.length > 0 && (
                         <div className="suggestions-grid">
-                            {suggestions.map((s) => (
+                            {suggestions.map((s) => {
+                                const sStatus = getTrafficStatus(s.score);
+                                return (
                                 <div key={s.timeSlot}>
                                     <div
-                                        className={`suggestion-card suggestion-${s.level}${expandedSlot === s.timeSlot ? ' suggestion-expanded' : ''}`}
+                                        className={`suggestion-card suggestion-${sStatus.key}${expandedSlot === s.timeSlot ? ' suggestion-expanded' : ''}`}
                                         onClick={() => setExpandedSlot(expandedSlot === s.timeSlot ? null : s.timeSlot)}
                                     >
                                         {s.isBest && <span className="suggestion-badge badge-best">Best</span>}
 
                                         <div className="suggestion-time">{s.timeSlot}</div>
-                                        <div className="suggestion-score">{s.score.toFixed(1)}%</div>
+                                        <div className="suggestion-score">{s.score != null ? `${Number(s.score).toFixed(1)}%` : 'N/A'}</div>
                                         <div className="suggestion-label">
-                                            {s.level === 'very-low' && 'Very Low'}
-                                            {s.level === 'low' && 'Low'}
-                                            {s.level === 'medium' && 'Medium'}
-                                            {s.level === 'high' && 'High'}
-                                            {s.level === 'very-high' && 'Very High'}
+                                            {sStatus.label}
                                         </div>
                                         <div className="suggestion-hint">Click for details</div>
                                     </div>
@@ -716,7 +708,8 @@ const TrafficPrediction = () => {
                                         );
                                     })()}
                                 </div>
-                            ))}
+                            );
+                        })}
                         </div>
                     )}
                 </div>

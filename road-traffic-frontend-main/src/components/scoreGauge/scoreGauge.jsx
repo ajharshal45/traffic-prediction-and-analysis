@@ -1,16 +1,13 @@
 import React from 'react';
+import { getTrafficStatus } from '../../lib/trafficStatus';
 import './scoreGauge.css';
 
 const ScoreGauge = ({ score, estimatedTime, baseDuration }) => {
-  const clampedScore = Math.max(0, Math.min(100, Math.ceil(score || 0)));
-
-  // Determine level and color
-  let level = 'VERY LOW';
-  let levelColor = '#22c55e';
-  if (clampedScore >= 80) { level = 'VERY HIGH'; levelColor = '#991b1b'; }
-  else if (clampedScore >= 60) { level = 'HIGH'; levelColor = '#ef4444'; }
-  else if (clampedScore >= 30) { level = 'MEDIUM'; levelColor = '#f59e0b'; }
-  else if (clampedScore >= 16) { level = 'LOW'; levelColor = '#86efac'; }
+  const status = getTrafficStatus(score);
+  const isUnknown = status.key === 'unknown';
+  const clampedScore = isUnknown ? 0 : status.score;
+  const level = isUnknown ? 'UNKNOWN' : status.label.toUpperCase();
+  const levelColor = status.colorHex;
 
   // SVG arc params
   const cx = 150, cy = 150, r = 120;
@@ -27,13 +24,13 @@ const ScoreGauge = ({ score, estimatedTime, baseDuration }) => {
     return `M ${x1} ${y1} A ${r} ${r} 0 ${largeArc} 0 ${x2} ${y2}`;
   };
 
-  // Zone definitions (mapped to 0-180 degrees)
+  // Zone definitions (mapped to 0-180 degrees using canonical bands)
   const zones = [
-    { start: 0, end: 27, color: '#22c55e' },    // 0-15%
-    { start: 27, end: 52.2, color: '#86efac' },  // 15-29%
-    { start: 52.2, end: 106.2, color: '#f59e0b' }, // 30-59%
-    { start: 106.2, end: 142.2, color: '#ef4444' }, // 60-79%
-    { start: 142.2, end: 180, color: '#991b1b' }, // 80-100%
+    { start: 0, end: 27, color: '#16a34a' },       // 0-15% (Very Low)
+    { start: 27, end: 52.2, color: '#65a30d' },    // 15-29% (Low)
+    { start: 52.2, end: 106.2, color: '#d97706' }, // 30-59% (Medium)
+    { start: 106.2, end: 142.2, color: '#dc2626' }, // 60-79% (High)
+    { start: 142.2, end: 180, color: '#7f1d1d' },   // 80-100% (Very High)
   ];
 
   // Needle rotation: 0 score = -90deg (left), 100 score = 90deg (right)
@@ -78,7 +75,7 @@ const ScoreGauge = ({ score, estimatedTime, baseDuration }) => {
 
         {/* Score text */}
         <text x={cx} y={cy - 25} textAnchor="middle" className="gauge-score-value">
-          {clampedScore}
+          {isUnknown ? '—' : clampedScore}
         </text>
 
         {/* Level text */}
@@ -93,7 +90,7 @@ const ScoreGauge = ({ score, estimatedTime, baseDuration }) => {
 
       <div className="gauge-info">
         <span>Estimated Travel Time: {estimatedTime}</span>
-        <span>Base time: {baseDuration} | Traffic Score: {clampedScore}%</span>
+        <span>Base time: {baseDuration} | Traffic Score: {isUnknown ? 'N/A' : `${clampedScore}%`}</span>
       </div>
     </div>
   );
