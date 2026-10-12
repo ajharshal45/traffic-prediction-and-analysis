@@ -52,7 +52,7 @@ const ScoreGauge = ({ score, estimatedTime, baseDuration }) => {
         ))}
 
         {/* Tick marks */}
-        {[0, 15, 30, 60, 80, 100].map((tick) => {
+        {[0, 15, 29, 59, 79, 100].map((tick) => {
           const angle = (Math.PI * (180 - (tick / 100) * 180)) / 180;
           const innerR = r - 14;
           const outerR = r + 14;
