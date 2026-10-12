@@ -93,6 +93,16 @@
   --traffic-unknown-bg:     #f8fafc;   /* Slate 50                   */
   --traffic-unknown-border: #cbd5e1;   /* Slate 300                  */
 
+  /* ─── Map Layer Tokens ─────────────────────────────────────── */
+  --layer-construction-bg:   #fef3c7;   /* Amber 100 */
+  --layer-construction-text: #b45309;   /* Amber 700 */
+  --layer-pothole-bg:        #fee2e2;   /* Red 100   */
+  --layer-pothole-text:      #b91c1c;   /* Red 700   */
+  --layer-complaint-bg:      #ede9fe;   /* Purple 100*/
+  --layer-complaint-text:    #6d28d9;   /* Purple 700*/
+  --layer-event-bg:          #dbeafe;   /* Blue 100  */
+  --layer-event-text:        #1d4ed8;   /* Blue 700  */
+
   /* ─── Typography ──────────────────────────────────────────── */
   --font-family:          'Inter', system-ui, -apple-system, BlinkMacSystemFont,
                            'Segoe UI', sans-serif;

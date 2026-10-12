@@ -8,7 +8,7 @@
 .map-leaflet-instance {
   height: 100%;
   width: 100%;
-  background-color: #e2e8f0;
+  background-color: var(--color-border);
 }
 
 /* Ensure Leaflet controls sit cleanly inside the map canvas */

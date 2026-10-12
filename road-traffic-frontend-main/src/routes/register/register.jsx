@@ -48,7 +48,7 @@ function Register() {
           {/* Heading */}
           <div className="register-heading">
             <h1>Create an account</h1>
-            <p>Join Pune's traffic intelligence platform</p>
+            <p>Join Pune&apos;s traffic intelligence platform</p>
           </div>
 
           {/* Error */}
@@ -133,7 +133,7 @@ function Register() {
         <div className="register-visual-placeholder">
           <ShellIcon name="city" className="visual-svg" aria-hidden="true" />
           <h2>Be part of the solution</h2>
-          <p>Report potholes, register events, and help keep Pune's roads safer for everyone.</p>
+          <p>Report potholes, register events, and help keep Pune&apos;s roads safer for everyone.</p>
         </div>
       </div>
     </div>

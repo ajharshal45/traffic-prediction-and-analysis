@@ -178,7 +178,7 @@ function HomePage() {
           events: { items, total, loading: false, error: null, fetched: true },
         }));
       }
-    } catch (err) {
+    } catch {
       setLayerData((prev) => ({
         ...prev,
         [layerId]: { ...prev[layerId], loading: false, error: 'Failed to load', fetched: false },
@@ -209,7 +209,7 @@ function HomePage() {
         })
       );
       setRoutesData({ items: results, loading: false, error: null, fetched: true });
-    } catch (err) {
+    } catch {
       setRoutesData((prev) => ({ ...prev, loading: false, error: 'Failed to load routes' }));
     }
   };

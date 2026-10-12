@@ -7,6 +7,7 @@ import Card from '../../components/shared/Card/Card';
 import Button from '../../components/shared/Button/Button';
 import Alert from '../../components/shared/Alert/Alert';
 import ShellIcon from '../../components/shell/icons';
+import PropTypes from 'prop-types';
 import './trafficStatus.css';
 
 const MapMarker = ({ position, setPosition }) => {
@@ -17,6 +18,11 @@ const MapMarker = ({ position, setPosition }) => {
   });
 
   return position ? <Marker position={position} /> : null;
+};
+
+MapMarker.propTypes = {
+  position: PropTypes.arrayOf(PropTypes.number),
+  setPosition: PropTypes.func.isRequired,
 };
 
 const TrafficStatus = () => {

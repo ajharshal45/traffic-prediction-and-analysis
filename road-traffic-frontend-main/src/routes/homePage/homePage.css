@@ -461,23 +461,23 @@
 }
 
 .map-popup-badge.construction {
-  background: #fef3c7;
-  color: #b45309;
+  background: var(--layer-construction-bg);
+  color: var(--layer-construction-text);
 }
 
 .map-popup-badge.pothole {
-  background: #fee2e2;
-  color: #b91c1c;
+  background: var(--layer-pothole-bg);
+  color: var(--layer-pothole-text);
 }
 
 .map-popup-badge.complaint {
-  background: #ede9fe;
-  color: #6d28d9;
+  background: var(--layer-complaint-bg);
+  color: var(--layer-complaint-text);
 }
 
 .map-popup-badge.event {
-  background: #dbeafe;
-  color: #1d4ed8;
+  background: var(--layer-event-bg);
+  color: var(--layer-event-text);
 }
 
 .map-popup-title {
@@ -510,7 +510,7 @@
   object-fit: cover;
   border-radius: var(--radius-sm);
   margin-bottom: var(--space-1);
-  background: #f1f5f9;
+  background: var(--color-surface-raised);
 }
 
 /* Mobile responsive adjustments */

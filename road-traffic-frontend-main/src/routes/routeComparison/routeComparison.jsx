@@ -40,7 +40,7 @@ const RouteComparison = () => {
         })
       );
       setRouteData(results);
-    } catch (err) {
+    } catch {
       setError('Failed to fetch route comparisons.');
     } finally {
       setLoading(false);
