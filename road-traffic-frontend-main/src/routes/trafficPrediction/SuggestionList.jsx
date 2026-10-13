@@ -28,7 +28,7 @@ const SuggestionList = ({
             )}
 
             {!loadingSuggestions && !suggestionsError && suggestions.length === 0 && (
-                <p className="tp-no-suggestions">No alternative times available (your selected time slot already has the best score among nearby slots).</p>
+                <p className="tp-no-suggestions">No alternative times available for this route.</p>
             )}
 
             {!loadingSuggestions && suggestions.length > 0 && (

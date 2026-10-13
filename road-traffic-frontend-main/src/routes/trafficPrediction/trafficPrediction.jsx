@@ -231,6 +231,20 @@ const TrafficPrediction = () => {
         setSuggestions([]);
         setSuggestionsError(false);
         setExpandedSlot(null);
+        setScore(null);
+        setScoreInputs(null);
+        setResultContext(null);
+        setBaseDuration(0);
+        setEstimatedTime(0);
+        setConstructions(0);
+        setDiversions(0);
+        setEvents(0);
+        setHotspots(0);
+        setPotholes(0);
+        setComplaints(0);
+        setMetroStations(0);
+        setFestival(null);
+        setWeather(null);
 
         try {
             const sourcePart = sourceAddress.split(' ')[0].replace(',', '').trim();
